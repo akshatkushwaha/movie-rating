@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
-
-import MovieCard from "../components/MovieCard";
-
+import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { getGenres, getMoviesByGenre } from "../api/movies";
+import Grid from "../components/Grid";
+
+import { getMoviesByGenre } from "../api/movies";
 
 export default function GenreGrid() {
   const navigation = useNavigate();
@@ -14,14 +13,13 @@ export default function GenreGrid() {
   const [movies, setMovies] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalResults, setTotalResults] = useState(0);
-  const [genreDB, setGenreDB] = useState([]);
   const [prevButtonClass, setPrevButtonClass] = useState("");
   const [nextButtonClass, setNextButtonClass] = useState("");
   const [loading, setLoading] = useState(true);
   const [pageNumbers, setPageNumbers] = useState([]);
 
   useEffect(() => {
-    fetchMovies();
+    fetchMoviesByGenre();
 
     if (currentPage === 1) {
       setPrevButtonClass("opacity-50 cursor-not-allowed disabled");
@@ -40,32 +38,14 @@ export default function GenreGrid() {
     document.title = `Movies | ${title} | Page ${currentPage}`;
   }, [currentPage]);
 
-  const fetchMovies = async () => {
-    setLoading(true);
-    await getGenres()
-      .then((res) => {
-        setGenreDB(res.data.genres);
-        setTitle(
-          res.data.genres.find((genre) => genre.id === parseInt(genreId)).name
-        );
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-
-    fetchMoviesByGenre();
-
-    setTimeout(() => {
-      setLoading(false);
-    }, 400);
-  };
-
   const fetchMoviesByGenre = async () => {
+    setLoading(true);
     await getMoviesByGenre(genreId, currentPage)
       .then((res) => {
         setMovies(res.data.results);
         setTotalPages(res.data.total_pages);
         setTotalResults(res.data.total_results);
+        setLoading(false);
       })
       .catch((err) => {
         console.log(err);
@@ -144,11 +124,7 @@ export default function GenreGrid() {
                     Total Results: {totalResults}
                   </p>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 px-2">
-                  {movies.map((movie) => (
-                    <MovieCard key={movie.id} {...movie} genreDB={genreDB} />
-                  ))}
-                </div>
+                <Grid movies={movies} />
               </div>
             ) : (
               <div className="h-screen flex flex-col justify-center">
