@@ -11,3 +11,10 @@ export const getSessionId = async (requestToken) => {
   });
   return data;
 };
+
+export const deleteSession = async (sessionId) => {
+  const { data } = await apiClient.delete("/authentication/session", {
+    data: { session_id: sessionId },
+  });
+  return data;
+};
