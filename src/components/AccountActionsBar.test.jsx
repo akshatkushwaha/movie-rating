@@ -110,14 +110,21 @@ describe("AccountActionsBar", () => {
     await waitFor(() => {
       expect(submitRating).toHaveBeenCalledWith("movie", 550, "sess-1", 9);
     });
-    expect(await screen.findByText("Rated 9/10")).toBeInTheDocument();
+    const ratedButton = await screen.findByRole("button", {
+      name: /Rated 9\/10/i,
+    });
+    await waitFor(() => {
+      expect(ratedButton).toBeEnabled();
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: /Rated 9\/10/i }));
+    fireEvent.click(ratedButton);
     fireEvent.click(screen.getByRole("button", { name: /Clear rating/i }));
 
     await waitFor(() => {
       expect(removeRating).toHaveBeenCalledWith("movie", 550, "sess-1");
     });
-    expect(await screen.findByText("Rate")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /^Rate$/i })
+    ).toBeInTheDocument();
   });
 });
