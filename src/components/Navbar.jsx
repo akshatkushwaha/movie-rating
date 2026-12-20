@@ -2,6 +2,7 @@ import {
   Fragment,
   useContext,
   useEffect,
+  useRef,
   useState,
   createContext,
 } from "react";
@@ -13,7 +14,7 @@ import {
   SunIcon,
   MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { themeChange } from "theme-change";
 
 import { useScrollDirection } from "../hooks/useScrollDirection";
@@ -52,6 +53,9 @@ function classNames(...classes) {
 const userSessionIdContext = createContext();
 
 export default function Navbar() {
+  const navigate = useNavigate();
+  const searchAbortRef = useRef(null);
+  const searchDebounceRef = useRef(null);
   const scrollDirection = useScrollDirection();
   const path = window.location.pathname.split("/")[1];
   const [loggedIn, setLoggedIn] = useState(false);
@@ -97,23 +101,57 @@ export default function Navbar() {
     }
   };
 
-  const handleSearch = async (search) => {
-    setSearch(search);
-    if (search === "") {
+  useEffect(() => {
+    return () => {
+      clearTimeout(searchDebounceRef.current);
+      if (searchAbortRef.current) {
+        searchAbortRef.current.abort();
+      }
+    };
+  }, []);
+
+  const handleSearch = (value) => {
+    setSearch(value);
+    clearTimeout(searchDebounceRef.current);
+    if (searchAbortRef.current) {
+      searchAbortRef.current.abort();
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed) {
       setSearchResults([]);
-    } else {
-      await getMovieUsingQuery(search)
+      return;
+    }
+
+    searchDebounceRef.current = setTimeout(() => {
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+
+      getMovieUsingQuery(trimmed, 1, controller.signal)
         .then((res) => {
-          setSearchResults(res.data.results);
+          setSearchResults(
+            (res.data.results || []).filter(
+              (result) =>
+                result.media_type === "movie" ||
+                result.media_type === "tv" ||
+                result.media_type === "person"
+            )
+          );
         })
         .catch((err) => {
-          console.log(err);
+          if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
+            return;
+          }
+          console.error("Search failed:", err);
         });
-    }
+    }, 300);
   };
 
   const fullSearch = () => {
-    window.location.href = `/search/1?search=${search}`;
+    const trimmed = search.trim();
+    if (!trimmed) return;
+    setSearchResults([]);
+    navigate(`/search/1?search=${encodeURIComponent(trimmed)}`);
   };
 
   const handleLogin = async () => {
@@ -194,26 +232,29 @@ export default function Navbar() {
                         type="text"
                         name="search"
                         id="search"
+                        value={search}
                         placeholder="Search"
                         className="bg-base-100 text-base-content rounded-md border-none block pl-6 pr-3 py-2 w-full md:text-sm border-base-300"
                         onChange={(e) => handleSearch(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             fullSearch();
+                          } else if (e.key === "Escape") {
+                            setSearchResults([]);
                           }
                         }}
                       />
                       <MagnifyingGlassIcon
-                        className="absolute top-1/2 right-2 transform -translate-y-1/2 h-5 w-5 text-base-content"
+                        className="absolute top-1/2 right-2 transform -translate-y-1/2 h-5 w-5 text-base-content cursor-pointer"
                         onClick={fullSearch}
                       />
                       {searchResults.length > 0 && (
-                        <div className="absolute w-full top-full left-0 bg-base-100 rounded-md shadow-lg z-30">
+                        <div className="absolute w-full top-full left-0 bg-base-100 rounded-md shadow-lg z-30 max-h-[60vh] overflow-y-auto">
                           {searchResults.map((result) => (
                             <Link
-                              reloadDocument
-                              to={`${result.media_type}/${result.id}`}
-                              key={result.id}
+                              to={`/${result.media_type}/${result.id}`}
+                              key={`${result.media_type}-${result.id}`}
+                              onClick={() => setSearchResults([])}
                               className="block px-4 py-2 text-base-content hover:bg-base-200"
                             >
                               <img
@@ -401,17 +442,20 @@ export default function Navbar() {
                     type="text"
                     name="search"
                     id="search"
+                    value={search}
                     placeholder="Search"
                     className="bg-base-100 text-base-content rounded-md border-none block pl-6 pr-3 py-2 w-full text-sm border-base-300"
                     onChange={(e) => handleSearch(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         fullSearch();
+                      } else if (e.key === "Escape") {
+                        setSearchResults([]);
                       }
                     }}
                   />
                   <MagnifyingGlassIcon
-                    className="absolute top-1/2 right-2 transform -translate-y-1/2 h-5 w-5 text-base-content"
+                    className="absolute top-1/2 right-2 transform -translate-y-1/2 h-5 w-5 text-base-content cursor-pointer"
                     onClick={fullSearch}
                   />
                   {searchResults.length > 0 && (
@@ -422,9 +466,8 @@ export default function Navbar() {
                       <div className="w-fit h-[50vh] bg-base-100 rounded-md shadow-lg overflow-auto">
                         {searchResults.map((result) => (
                           <Link
-                            reloadDocument
-                            to={`${result.media_type}/${result.id}`}
-                            key={result.id}
+                            to={`/${result.media_type}/${result.id}`}
+                            key={`${result.media_type}-${result.id}`}
                             className="block px-4 py-2 text-base-content hover:bg-base-200"
                           >
                             <img
