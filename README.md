@@ -1,70 +1,40 @@
-# Getting Started with Create React App
+# MovieDB
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A movie and TV discovery web app powered by [The Movie Database (TMDB) API](https://www.themoviedb.org/), built with React, Tailwind CSS, and DaisyUI.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Home spotlight** — Auto-rotating trending hero, genre discovery ribbon (separate Movie/TV lists), *Today / This Week* trending toggle, *Top 10 Rated* strip, and curated rows.
+- **Browse & filter** — Popular and upcoming movies, popular and on-air TV shows, and genre discovery with movie/TV switching and TMDB-safe pagination.
+- **Multi-search** — Debounced navbar search dropdown with abortable requests and a full paginated search page for movies, TV shows, and people.
+- **Rich detail pages** — Full-bleed backdrop heroes, trailers, image/poster lightbox with keyboard navigation, cast carousels, similar titles, and person biographies.
+- **TV episode ratings heatmap** — Lazy-loaded, scrollable season-by-episode ratings grid with tooltips and contrast-aware color tiers.
+- **Smooth loading** — Reserved-aspect-ratio shimmer skeleton frames and local SVG fallbacks to prevent layout shift.
+- **Themes & TMDB auth** — 16 persisted DaisyUI themes and optional TMDB login.
 
-### `npm start`
+## Getting Started
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and add your TMDB v3 API key:
+   ```bash
+   cp .env.example .env
+   ```
+3. Start the dev server:
+   ```bash
+   npm start
+   ```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Scripts
 
-### `npm test`
+- `npm start` — Run the development server at `http://localhost:3000`.
+- `npm run build` — Build the production bundle into `build/`.
+- `npm test` — Run the test runner in watch mode.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Deployment
 
-### `npm run build`
+Includes `public/_redirects` for single-page app routing on Netlify. Set `REACT_APP_API_KEY` in your hosting provider's environment settings.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+> **Security note:** `.env` was committed in early repository history before being removed and ignored. If any key from those commits is still active, rotate it in your TMDB account settings. This product uses the TMDB API but is not endorsed or certified by TMDB.
