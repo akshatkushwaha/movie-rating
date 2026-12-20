@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeftIcon,
@@ -8,7 +8,7 @@ import {
   StarIcon,
 } from "@heroicons/react/24/solid";
 
-import GenreDBContext from "../Context/GenreDBContext";
+import { useGenres } from "../context/GenreDBContext";
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import MediaRow from "../components/MediaRow";
 import ErrorState from "../components/ErrorState";
@@ -57,7 +57,7 @@ function HeroSkeleton() {
 }
 
 export default function Home() {
-  const genreDB = useContext(GenreDBContext);
+  const genres = useGenres();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -119,38 +119,38 @@ export default function Home() {
 
       const weeklyTrending =
         trendingRes.status === "fulfilled"
-          ? (trendingRes.value.data.results || []).filter(isWatchableMedia)
+          ? (trendingRes.value?.results || []).filter(isWatchableMedia)
           : [];
 
       setTrendingCache((prev) => ({ ...prev, week: weeklyTrending }));
       setNowPlaying(
         nowPlayingRes.status === "fulfilled"
-          ? nowPlayingRes.value.data.results || []
+          ? nowPlayingRes.value?.results || []
           : []
       );
       setPopularMovies(
         popularMoviesRes.status === "fulfilled"
-          ? popularMoviesRes.value.data.results || []
+          ? popularMoviesRes.value?.results || []
           : []
       );
       setUpcomingMovies(
         upcomingRes.status === "fulfilled"
-          ? upcomingRes.value.data.results || []
+          ? upcomingRes.value?.results || []
           : []
       );
       setTopRatedMovies(
         topRatedRes.status === "fulfilled"
-          ? (topRatedRes.value.data.results || []).slice(0, 10)
+          ? (topRatedRes.value?.results || []).slice(0, 10)
           : []
       );
       setPopularTv(
         popularTvRes.status === "fulfilled"
-          ? popularTvRes.value.data.results || []
+          ? popularTvRes.value?.results || []
           : []
       );
       setOnAirTv(
         onAirTvRes.status === "fulfilled"
-          ? onAirTvRes.value.data.results || []
+          ? onAirTvRes.value?.results || []
           : []
       );
       setHeroIndex(0);
@@ -170,8 +170,8 @@ export default function Home() {
 
     setTrendingLoading(true);
     try {
-      const res = await getTrending("all", nextWindow);
-      const items = (res.data.results || []).filter(isWatchableMedia);
+      const data = await getTrending("all", nextWindow);
+      const items = (data?.results || []).filter(isWatchableMedia);
       setTrendingCache((prev) => ({ ...prev, [nextWindow]: items }));
     } catch (err) {
       console.error("Failed to fetch trending titles:", err);
@@ -278,7 +278,7 @@ export default function Home() {
               {activeHero.genre_ids?.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {activeHero.genre_ids.slice(0, 4).map((id) => {
-                    const name = genreDB?.find((g) => g.id === id)?.name;
+                    const name = genres.byId[id];
                     if (!name) return null;
                     return (
                       <Link
@@ -363,7 +363,7 @@ export default function Home() {
       )}
 
       {/* Quick Genre Discovery Ribbon */}
-      {genreDB?.length > 0 && (
+      {(genreMode === "tv" ? genres.tv : genres.movie).length > 0 && (
         <section
           aria-label="Browse by genre"
           className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-6 pb-2"
@@ -394,7 +394,7 @@ export default function Home() {
               </button>
             </div>
             <div className="_scroll flex flex-row flex-nowrap gap-2 overflow-x-auto py-1">
-              {genreDB.map((genre) => (
+              {(genreMode === "tv" ? genres.tv : genres.movie).map((genre) => (
                 <Link
                   key={genre.id}
                   to={`/${genreMode}/genre/${genre.id}/1`}

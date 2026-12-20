@@ -6,6 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { tmdbImageUrl } from "../utils/image";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 export default function FullScreenImagePopup({
   display,
@@ -16,10 +17,10 @@ export default function FullScreenImagePopup({
   title = "",
 }) {
   const [status, setStatus] = useState("loading");
+  useBodyScrollLock(display && data.length > 0);
 
   const closeModal = useCallback(() => {
     setDisplay(false);
-    document.body.classList.remove("overflow-hidden");
   }, [setDisplay]);
 
   const showPrev = useCallback(() => {
@@ -54,12 +55,6 @@ export default function FullScreenImagePopup({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [display, closeModal, showPrev, showNext]);
-
-  useEffect(() => {
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-    };
-  }, []);
 
   if (!display || !data.length) {
     return null;

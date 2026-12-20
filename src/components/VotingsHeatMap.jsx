@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 
 import { getSeasonsDetails } from "../api/tv";
+import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 
 function getRatingStyle(rating) {
   if (!rating || rating <= 0) {
@@ -45,10 +46,10 @@ export default function VotingsHeatMapView({
   const [error, setError] = useState(null);
   const [seasonsDetails, setSeasonsDetails] = useState([]);
   const [loadedTvId, setLoadedTvId] = useState(null);
+  useBodyScrollLock(Boolean(display));
 
   const closeModal = useCallback(() => {
     setDisplay(false);
-    document.body.classList.remove("overflow-hidden");
   }, [setDisplay]);
 
   useEffect(() => {
@@ -61,12 +62,6 @@ export default function VotingsHeatMapView({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [display, closeModal]);
-
-  useEffect(() => {
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-    };
-  }, []);
 
   useEffect(() => {
     if (tvId !== loadedTvId) {
@@ -91,8 +86,8 @@ export default function VotingsHeatMapView({
     Promise.allSettled(requests).then((results) => {
       if (ignore) return;
       const fulfilled = results
-        .filter((res) => res.status === "fulfilled" && res.value?.data)
-        .map((res) => res.value.data)
+        .filter((res) => res.status === "fulfilled" && res.value)
+        .map((res) => res.value)
         .sort((a, b) => a.season_number - b.season_number);
 
       if (fulfilled.length === 0) {
