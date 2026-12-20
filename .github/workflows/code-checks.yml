@@ -1,0 +1,68 @@
+name: Code Checks
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Repo & Style Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure no .env secrets are tracked
+        run: |
+          tracked=$(git ls-files | grep -E '(^|/)\.env(\.|$)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "Error: tracked env file(s) found:"
+            echo "$tracked"
+            exit 1
+          fi
+
+      - name: Check for regressions in src/
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          valid_opacities = {
+              "0", "5", "10", "20", "25", "30", "40", "50",
+              "60", "70", "75", "80", "90", "95", "100",
+          }
+          opacity_re = re.compile(
+              r"\b(?:bg|text|border|ring|from|via|to|shadow|divide|placeholder)-[a-z0-9-]+/(\d+)\b"
+          )
+
+          errors = []
+          for path in sorted(pathlib.Path("src").rglob("*")):
+              if path.suffix not in {".js", ".jsx", ".css"}:
+                  continue
+              text = path.read_text(encoding="utf-8")
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  if "via.placeholder.com" in line:
+                      errors.append(f"{path}:{lineno}: avoid via.placeholder.com (use local SVG fallback)")
+                  if "reloadDocument" in line:
+                      errors.append(f"{path}:{lineno}: avoid reloadDocument (breaks SPA navigation)")
+                  for match in opacity_re.finditer(line):
+                      if match.group(1) not in valid_opacities:
+                          errors.append(
+                              f"{path}:{lineno}: non-standard Tailwind 3.2 opacity modifier '{match.group(0)}'"
+                          )
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("All src/ checks passed.")
+          PY
