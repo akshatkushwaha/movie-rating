@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getPopularMovies, getUpcomingMovies } from "../api/movies";
 
 import Grid from "../components/Grid";
-import Spinner from "../components/Spinner";
+import { GridSkeleton } from "../components/CardSkeleton";
 import ErrorState from "../components/ErrorState";
 import Pagination from "../components/Pagination";
 
@@ -66,7 +66,18 @@ export default function MovieTrend({ category = "popular" }) {
   );
 
   if (loading) {
-    return <Spinner />;
+    return (
+      <div className="flex flex-col items-center bg-base-300 text-base-content min-h-screen">
+        <div className="container flex flex-col items-center w-full">
+          <h1 className="text-4xl font-bold text-center p-4">{title}</h1>
+          <div className="flex flex-row justify-between w-full md:pb-8 px-4 md:px-20">
+            <div className="skeleton-shimmer h-5 w-32 rounded" />
+            <div className="skeleton-shimmer h-5 w-32 rounded" />
+          </div>
+          <GridSkeleton count={20} />
+        </div>
+      </div>
+    );
   }
 
   if (error) {

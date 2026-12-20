@@ -12,8 +12,9 @@ import {
 
 import FullScreenImagePopup from "../components/FullScreenImagePopup";
 import VotingsHeatMapView from "../components/VotingsHeatMap";
-import Spinner from "../components/Spinner";
+import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import ErrorState from "../components/ErrorState";
+import { tmdbImageUrl } from "../utils/image";
 
 export default function TvDetails() {
   const { id } = useParams();
@@ -111,7 +112,26 @@ export default function TvDetails() {
   }, [id, retryCount]);
 
   if (loading) {
-    return <Spinner />;
+    return (
+      <div className="w-full min-h-screen bg-base-300">
+        <div className="flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl gap-6">
+          <div className="w-60 md:w-1/4 px-4 md:px-0">
+            <div className="skeleton-shimmer w-full aspect-[2/3] rounded-lg" />
+          </div>
+          <div className="w-full mx-4 md:mx-0 md:w-2/3 space-y-4">
+            <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded" />
+            <div className="skeleton-shimmer h-6 w-1/3 rounded" />
+            <div className="flex gap-2">
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+            </div>
+            <div className="skeleton-shimmer h-4 w-full rounded mt-6" />
+            <div className="skeleton-shimmer h-4 w-11/12 rounded" />
+            <div className="skeleton-shimmer h-4 w-4/5 rounded" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
@@ -146,15 +166,16 @@ export default function TvDetails() {
 
       <div className="w-full bg-base-300">
         <div className="movie-details flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl">
-          <div className="movie-details__poster px-10 md:w-1/4 overflow-hidden rounded-lg md:mx-5">
-            <img
-              src={
-                tv.poster_path
-                  ? "https://image.tmdb.org/t/p/w500" + tv.poster_path
-                  : "https://via.placeholder.com/500x750?text=" +
-                    encodeURIComponent(tv.name || "TV Show")
-              }
+          <div className="movie-details__poster px-10 w-full max-w-xs md:max-w-none md:px-0 md:w-1/4 overflow-hidden rounded-lg md:mx-5">
+            <ImageWithSkeleton
+              src={tmdbImageUrl(tv.poster_path, "w500")}
               alt={tv.name}
+              aspectClass="aspect-[2/3]"
+              loading="eager"
+              fallbackText={tv.name || "TV Show"}
+              placeholderWidth={500}
+              placeholderHeight={750}
+              className="rounded-lg"
             />
           </div>
           <div className="tv-details__info mt-4 md:mt-0 mx-4 md:mx-0 md:w-2/3 text-gray-100">
@@ -230,15 +251,11 @@ export default function TvDetails() {
                   className="flex flex-col items-start mx-2 md:mx-3"
                 >
                   <div className="w-32 overflow-hidden rounded-lg">
-                    <img
-                      src={
-                        season.poster_path
-                          ? `https://image.tmdb.org/t/p/w500${season.poster_path}`
-                          : "https://via.placeholder.com/300x450?text=" +
-                            encodeURIComponent(season.name || "Season")
-                      }
+                    <ImageWithSkeleton
+                      src={tmdbImageUrl(season.poster_path, "w342")}
                       alt={season.name}
-                      loading="lazy"
+                      aspectClass="aspect-[2/3]"
+                      fallbackText={season.name || "Season"}
                     />
                   </div>
                   <div className="flex flex-col w-32 line-clamp-4">
@@ -267,14 +284,17 @@ export default function TvDetails() {
                   rel="noopener noreferrer"
                 >
                   <div className="flex flex-col items-start mx-2 md:mx-3">
-                    <div className="w-32 overflow-hidden rounded-lg">
-                      <img
+                    <div className="w-48 overflow-hidden rounded-lg">
+                      <ImageWithSkeleton
                         src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`}
                         alt={video.name}
-                        loading="lazy"
+                        aspectClass="aspect-video"
+                        fallbackText={video.name || "Video"}
+                        placeholderWidth={480}
+                        placeholderHeight={270}
                       />
                     </div>
-                    <div className="flex flex-col w-32 line-clamp-4">
+                    <div className="flex flex-col w-48 line-clamp-2">
                       <span className="text-base font-bold">{video.name}</span>
                     </div>
                   </div>
@@ -291,7 +311,7 @@ export default function TvDetails() {
               {tvImages.map((image, index) => (
                 <div
                   key={image.file_path || index}
-                  className="flex flex-col items-start mx-2 md:mx-3 cursor-pointer"
+                  className="flex flex-col items-start mx-2 md:mx-3 cursor-pointer shrink-0"
                   onClick={() => {
                     setFullScreenImage(true);
                     setPosterOrImage("image");
@@ -300,10 +320,13 @@ export default function TvDetails() {
                   }}
                 >
                   <div className="w-72 overflow-hidden rounded-lg">
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${image.file_path}`}
+                    <ImageWithSkeleton
+                      src={tmdbImageUrl(image.file_path, "w500")}
                       alt={tv.name}
-                      loading="lazy"
+                      aspectClass="aspect-video"
+                      fallbackText={tv.name || "Backdrop"}
+                      placeholderWidth={500}
+                      placeholderHeight={281}
                     />
                   </div>
                 </div>
@@ -319,7 +342,7 @@ export default function TvDetails() {
               {tvPoster.map((image, index) => (
                 <div
                   key={image.file_path || index}
-                  className="flex flex-col items-start mx-2 md:mx-3 cursor-pointer"
+                  className="flex flex-col items-start mx-2 md:mx-3 cursor-pointer shrink-0"
                   onClick={() => {
                     setFullScreenImage(true);
                     setPosterOrImage("poster");
@@ -327,11 +350,14 @@ export default function TvDetails() {
                     document.body.classList.add("overflow-hidden");
                   }}
                 >
-                  <div className="w-72 overflow-hidden rounded-lg">
-                    <img
-                      src={`https://image.tmdb.org/t/p/w500${image.file_path}`}
+                  <div className="w-52 md:w-60 overflow-hidden rounded-lg">
+                    <ImageWithSkeleton
+                      src={tmdbImageUrl(image.file_path, "w342")}
                       alt={tv.name}
-                      loading="lazy"
+                      aspectClass="aspect-[2/3]"
+                      fallbackText={tv.name || "Poster"}
+                      placeholderWidth={342}
+                      placeholderHeight={513}
                     />
                   </div>
                 </div>
@@ -351,16 +377,11 @@ export default function TvDetails() {
                 >
                   <div className="flex flex-col items-start mx-2 md:mx-3">
                     <div className="w-32 overflow-hidden rounded-lg">
-                      <img
-                        src={
-                          member.profile_path
-                            ? "https://image.tmdb.org/t/p/w300" +
-                              member.profile_path
-                            : "https://via.placeholder.com/300x450?text=" +
-                              encodeURIComponent(member.name || "Cast")
-                        }
+                      <ImageWithSkeleton
+                        src={tmdbImageUrl(member.profile_path, "w300")}
                         alt={member.name}
-                        loading="lazy"
+                        aspectClass="aspect-[2/3]"
+                        fallbackText={member.name || "Cast"}
                       />
                     </div>
                     <div className="flex flex-col w-32 line-clamp-4">
@@ -384,16 +405,11 @@ export default function TvDetails() {
                 <Link key={show.id} to={`/tv/${show.id}`}>
                   <div className="flex flex-col items-start mx-2 md:mx-3">
                     <div className="w-32 overflow-hidden rounded-lg">
-                      <img
-                        src={
-                          show.poster_path
-                            ? "https://image.tmdb.org/t/p/w300" +
-                              show.poster_path
-                            : "https://via.placeholder.com/300x450?text=" +
-                              encodeURIComponent(show.name || "TV Show")
-                        }
+                      <ImageWithSkeleton
+                        src={tmdbImageUrl(show.poster_path, "w342")}
                         alt={show.name}
-                        loading="lazy"
+                        aspectClass="aspect-[2/3]"
+                        fallbackText={show.name || "TV Show"}
                       />
                     </div>
                     <div className="flex flex-col w-32 line-clamp-4">

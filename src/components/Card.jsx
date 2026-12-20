@@ -2,6 +2,8 @@ import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 
 import GenreDBContext from "../Context/GenreDBContext";
+import ImageWithSkeleton from "./ImageWithSkeleton";
+import { tmdbImageUrl } from "../utils/image";
 
 const MONTHS = [
   "January",
@@ -36,60 +38,54 @@ export default function Card(props) {
       : null;
 
   return (
-    <div className="rounded overflow-hidden transform transition duration-500 md:hover:scale-105 bg-base-100 h-full flex flex-col">
+    <div className="rounded overflow-hidden transform transition duration-300 md:hover:scale-[1.03] bg-base-100 h-full flex flex-col">
       <Link to={detailPath} className="block">
         <div className="relative w-full rounded overflow-hidden">
-          <img
-            className="w-full aspect-[2/3] object-cover"
-            loading="lazy"
-            src={
-              props.poster_path
-                ? "https://image.tmdb.org/t/p/w300" + props.poster_path
-                : "https://via.placeholder.com/300x450?text=" +
-                  encodeURIComponent(displayTitle)
-            }
+          <ImageWithSkeleton
+            src={tmdbImageUrl(props.poster_path, "w342")}
             alt={displayTitle}
+            aspectClass="aspect-[2/3]"
+            loading={props.priority ? "eager" : "lazy"}
+            fallbackText={displayTitle}
           />
           {rating && (
-            <div className="absolute top-0 right-0 m-2">
-              <span className="bg-info text-info-content inline-block rounded-full px-2 py-1 text-xs md:text-base font-normal md:font-semibold">
+            <div className="absolute top-0 right-0 m-2 z-10">
+              <span className="bg-info text-info-content inline-block rounded-full px-2 py-1 text-xs md:text-base font-normal md:font-semibold shadow">
                 {rating}
               </span>
             </div>
           )}
         </div>
         <div className="pt-2 px-4">
-          <h2 className="text-base md:text-xl font-bold line-clamp-1">
+          <h2 className="text-base md:text-xl font-bold line-clamp-1 min-h-[1.5rem] md:min-h-[1.75rem]">
             {displayTitle}
           </h2>
-          {formattedDate && (
-            <div className="text-neutral-content">
+          <div className="text-neutral-content min-h-[1rem] md:min-h-[1.25rem]">
+            {formattedDate && (
               <span className="text-xs md:text-sm font-normal md:font-semibold">
                 {formattedDate}
               </span>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </Link>
-      {props.genre_ids?.length > 0 && (
-        <div className="_scroll my-2 px-4 flex flex-row overflow-x-scroll">
-          {props.genre_ids.map((id) => {
-            const genreName = genreDB?.find((genre) => genre.id === id)?.name;
-            if (!genreName) return null;
-            return (
-              <Link
-                key={id}
-                to={`/${type}/genre/${id}/1`}
-                className="shrink-0 mr-2"
-              >
-                <span className="bg-neutral text-neutral-content inline-block rounded-full px-2 py-1 text-xs md:text-sm font-normal md:font-semibold truncate">
-                  {genreName}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      )}
+      <div className="_scroll my-2 px-4 flex flex-row overflow-x-scroll h-7 items-center">
+        {props.genre_ids?.map((id) => {
+          const genreName = genreDB?.find((genre) => genre.id === id)?.name;
+          if (!genreName) return null;
+          return (
+            <Link
+              key={id}
+              to={`/${type}/genre/${id}/1`}
+              className="shrink-0 mr-2"
+            >
+              <span className="bg-neutral text-neutral-content inline-block rounded-full px-2 py-1 text-xs md:text-sm font-normal md:font-semibold truncate">
+                {genreName}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
