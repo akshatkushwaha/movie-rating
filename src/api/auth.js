@@ -1,34 +1,13 @@
-import axios from "axios";
+import apiClient from "./client";
 
-const api_key = process.env.REACT_APP_API_KEY;
-
-const BASE_URL = "https://api.themoviedb.org/3";
-
-const getRequestToken = async () => {
-  const response = await axios.get(
-    `${BASE_URL}/authentication/token/new?api_key=${api_key}`
-  );
-  return response;
+export const getRequestToken = async () => {
+  const { data } = await apiClient.get("/authentication/token/new");
+  return data;
 };
 
-const getSessionId = async (request_token) => {
-  const response = await axios.post(
-    `${BASE_URL}/authentication/session/new?api_key=${api_key}`,
-    { request_token }
-  );
-  return response;
+export const getSessionId = async (requestToken) => {
+  const { data } = await apiClient.post("/authentication/session/new", {
+    request_token: requestToken,
+  });
+  return data;
 };
-
-const createSessionWithLogin = async (username, password, request_token) => {
-  const response = await axios.post(
-    `${BASE_URL}/authentication/token/validate_with_login?api_key=${api_key}`,
-    {
-      username,
-      password,
-      request_token,
-    }
-  );
-  return response;
-};
-
-export { getRequestToken, getSessionId, createSessionWithLogin };

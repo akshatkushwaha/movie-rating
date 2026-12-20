@@ -1,111 +1,53 @@
-import axios from "axios";
-const BASE_URL = "https://api.themoviedb.org/3";
-const api_key = process.env.REACT_APP_API_KEY;
+import apiClient from "./client";
 
-const getPopularTvShows = async (page) => {
-    const response = await axios.get(BASE_URL + "/tv/popular", {
-        params: {
-            api_key: api_key,
-            page: page,
-        },
-    });
-    return response;
+export const getPopularTvShows = async (page = 1) => {
+  const { data } = await apiClient.get("/tv/popular", { params: { page } });
+  return data;
 };
 
-const getOnAirTvShows = async (page) => {
-    const response = await axios.get(BASE_URL + "/tv/on_the_air", {
-        params: {
-            api_key: api_key,
-            page: page,
-        },
-    });
-    return response;
+export const getOnAirTvShows = async (page = 1) => {
+  const { data } = await apiClient.get("/tv/on_the_air", { params: { page } });
+  return data;
 };
 
-const getTvDetails = async (id) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id, {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getTvDetails = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}`);
+  return data;
 };
 
-const getTvCredits = async (id) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id + "/credits", {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getTvCredits = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}/credits`);
+  return data;
 };
 
-const getTvVideos = async (id) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id + "/videos", {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getTvVideos = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}/videos`);
+  return data;
 };
 
-const getTvImages = async (id) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id + "/images", {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getTvImages = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}/images`);
+  return data;
 };
 
-const getSimilarTv = async (id) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id + "/similar", {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getSimilarTv = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}/similar`);
+  return data;
 };
 
-const getTvGenres = async () => {
-    const response = await axios.get(BASE_URL + "/genre/tv/list", {
-        params: {
-            api_key: api_key,
-        },
-    });
-    return response;
+export const getTvGenres = async () => {
+  const { data } = await apiClient.get("/genre/tv/list");
+  return data;
 };
 
-const getTvByGenre = async (genreId, page) => {
-    const response = await axios.get(BASE_URL + "/discover/tv", {
-        params: {
-            api_key: api_key,
-            with_genres: genreId,
-            page: page,
-        },
-    });
-    return response;
+export const getTvByGenre = async (genreId, page = 1) => {
+  const { data } = await apiClient.get("/discover/tv", {
+    params: { with_genres: genreId, page },
+  });
+  return data;
 };
 
-const getSeasonsDetails = async (id, season_no) => {
-    const response = await axios.get(BASE_URL + "/tv/" + id + "/season/" + season_no, {
-        params: {
-            api_key: api_key,
-        },
-    });
-
-    return response;
-};
-
-export {
-    getPopularTvShows,
-    getOnAirTvShows,
-    getTvDetails,
-    getTvCredits,
-    getTvVideos,
-    getTvImages,
-    getSimilarTv,
-    getTvGenres,
-    getTvByGenre,
-    getSeasonsDetails,
+export const getSeasonsDetails = async (id, seasonNumber) => {
+  const { data } = await apiClient.get(`/tv/${id}/season/${seasonNumber}`);
+  return data;
 };
