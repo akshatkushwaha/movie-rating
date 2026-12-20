@@ -3,71 +3,93 @@ import { Link } from "react-router-dom";
 
 import GenreDBContext from "../Context/GenreDBContext";
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
 export default function Card(props) {
   const genreDB = useContext(GenreDBContext);
-  const year =
-    props.release_date?.slice(0, 4) || props.first_air_date?.slice(0, 4);
-  const month =
-    props.release_date?.slice(5, 7) || props.first_air_date?.slice(5, 7);
+  const type = props.mediaType || props.media_type || (props.title ? "movie" : "tv");
+  const displayTitle = props.title || props.name || "Untitled";
+  const detailPath = `/${type}/${props.id}`;
 
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+  const rawDate = props.release_date || props.first_air_date || "";
+  const year = rawDate.slice(0, 4);
+  const monthIndex = parseInt(rawDate.slice(5, 7), 10) - 1;
+  const formattedDate =
+    year && MONTHS[monthIndex] ? `${year} ${MONTHS[monthIndex]}` : year || "";
+
+  const rating =
+    typeof props.vote_average === "number" && props.vote_average > 0
+      ? props.vote_average.toFixed(1)
+      : null;
 
   return (
-    <>
-      <div className="rounded overflow-hidden transform transition duration-500 md:hover:scale-105 bg-base-100">
-        <div className="w-full rounded overflow-hidden">
+    <div className="rounded overflow-hidden transform transition duration-500 md:hover:scale-105 bg-base-100 h-full flex flex-col">
+      <Link to={detailPath} className="block">
+        <div className="relative w-full rounded overflow-hidden">
           <img
-            className="w-full h-60 md:h-full object-cover"
+            className="w-full aspect-[2/3] object-cover"
+            loading="lazy"
             src={
               props.poster_path
                 ? "https://image.tmdb.org/t/p/w300" + props.poster_path
-                : "https://via.placeholder.com/300x450?text=" + props.title
+                : "https://via.placeholder.com/300x450?text=" +
+                  encodeURIComponent(displayTitle)
             }
-            alt={props.title}
+            alt={displayTitle}
           />
-          <div className="absolute top-0 right-0 m-2">
-            <span className="bg-info text-info-content inline-block rounded-full px-2 py-1 text-xs md:text-base font-normal md:font-semibold">
-              {props.vote_average}
-            </span>
-          </div>
+          {rating && (
+            <div className="absolute top-0 right-0 m-2">
+              <span className="bg-info text-info-content inline-block rounded-full px-2 py-1 text-xs md:text-base font-normal md:font-semibold">
+                {rating}
+              </span>
+            </div>
+          )}
         </div>
-        <div className="py-2 px-4">
-          <h1 className="text-base md:text-xl font-bold line-clamp-1">
-            {props.title || props.name}
-          </h1>
-          <div className="text-neutral-content">
-            <span className="text-xs md:text-sm font-normal md:font-semibold">
-              {year + " " + months[month - 1]}
-            </span>
-          </div>
-          <div className="_scroll my-2 flex flex-row overflow-x-scroll">
-            {props.genre_ids?.map((id) => (
+        <div className="pt-2 px-4">
+          <h2 className="text-base md:text-xl font-bold line-clamp-1">
+            {displayTitle}
+          </h2>
+          {formattedDate && (
+            <div className="text-neutral-content">
+              <span className="text-xs md:text-sm font-normal md:font-semibold">
+                {formattedDate}
+              </span>
+            </div>
+          )}
+        </div>
+      </Link>
+      {props.genre_ids?.length > 0 && (
+        <div className="_scroll my-2 px-4 flex flex-row overflow-x-scroll">
+          {props.genre_ids.map((id) => {
+            const genreName = genreDB?.find((genre) => genre.id === id)?.name;
+            if (!genreName) return null;
+            return (
               <Link
-                reloadDocument
                 key={id}
-                to={props.title ? `/movie/genre/${id}/1` : `/tv/genre/${id}/1`}
+                to={`/${type}/genre/${id}/1`}
+                className="shrink-0 mr-2"
               >
-                <span className="bg-neutral text-neutral-content inline-block rounded-full px-2 py-1 mr-2 text-xs md:text-sm font-normal md:font-semibold truncate">
-                  {genreDB?.find((genre) => genre.id === id)?.name}
+                <span className="bg-neutral text-neutral-content inline-block rounded-full px-2 py-1 text-xs md:text-sm font-normal md:font-semibold truncate">
+                  {genreName}
                 </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
