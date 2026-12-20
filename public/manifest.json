@@ -1,0 +1,15 @@
+{
+  "short_name": "MovieDB",
+  "name": "MovieDB — Discover Movies & TV Shows",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#1c4ed8",
+  "background_color": "#1a1f2b"
+}
