@@ -79,12 +79,14 @@ const getLatestMovie = async (page) =>
     },
   });
 
-const getMovieUsingQuery = async (query) =>
+const getMovieUsingQuery = async (query, page = 1, signal) =>
   await axios.get(BASE_URL + "/search/multi", {
     params: {
       api_key: api_key,
       query: query,
+      page: page,
     },
+    signal,
   });
 
 const getMovieExternalIds = async (id) =>

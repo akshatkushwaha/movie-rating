@@ -76,6 +76,17 @@ const getTvGenres = async () => {
     return response;
 };
 
+const getTvByGenre = async (genreId, page) => {
+    const response = await axios.get(BASE_URL + "/discover/tv", {
+        params: {
+            api_key: api_key,
+            with_genres: genreId,
+            page: page,
+        },
+    });
+    return response;
+};
+
 const getSeasonsDetails = async (id, season_no) => {
     const response = await axios.get(BASE_URL + "/tv/" + id + "/season/" + season_no, {
         params: {
@@ -95,5 +106,6 @@ export {
     getTvImages,
     getSimilarTv,
     getTvGenres,
+    getTvByGenre,
     getSeasonsDetails,
 };
