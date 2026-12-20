@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import GenreDBContext from "../Context/GenreDBContext";
 import Grid from "../components/Grid";
@@ -72,23 +72,6 @@ export default function GenreGrid({ mediaType = "movie" }) {
     [navigate, mediaType, genreId]
   );
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center bg-base-300 text-base-content min-h-screen">
-        <div className="container flex flex-col items-center w-full">
-          <h1 className="text-4xl font-bold text-center p-4">
-            {genreName} {mediaLabel}
-          </h1>
-          <div className="flex flex-row justify-between w-full md:pb-8 px-4 md:px-20">
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
-          </div>
-          <GridSkeleton count={20} />
-        </div>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <ErrorState
@@ -99,34 +82,94 @@ export default function GenreGrid({ mediaType = "movie" }) {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center bg-base-300 text-base-content">
-      <div className="container flex flex-col items-center">
-        {items.length > 0 ? (
-          <div className="flex flex-col items-center w-full">
-            <h1 className="text-4xl font-bold text-center p-4">
+    <main className="w-full min-h-screen bg-base-300 text-base-content">
+      <div className="max-w-screen-2xl mx-auto px-4 md:px-8 py-8">
+        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6 pb-6 border-b border-base-content/10">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary">
+              Genre &bull; {mediaLabel}
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
               {genreName} {mediaLabel}
             </h1>
-            <div className="flex flex-row flex-wrap justify-between w-full md:pb-8 px-4 md:px-20">
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Page {currentPage} of {Math.min(totalPages, 500)} Pages
-              </p>
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Total Results: {totalResults}
-              </p>
+            <div className="pt-1 flex items-center gap-2">
+              <div className="inline-flex bg-base-100/70 border border-base-content/10 rounded-full p-1">
+                <Link
+                  to={`/movie/genre/${genreId}/1`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                    !isTv
+                      ? "bg-primary text-primary-content shadow-sm"
+                      : "text-base-content/70 hover:text-base-content"
+                  }`}
+                >
+                  Movies
+                </Link>
+                <Link
+                  to={`/tv/genre/${genreId}/1`}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                    isTv
+                      ? "bg-primary text-primary-content shadow-sm"
+                      : "text-base-content/70 hover:text-base-content"
+                  }`}
+                >
+                  TV Shows
+                </Link>
+              </div>
             </div>
-            <Grid movies={isTv ? undefined : items} tvShows={isTv ? items : undefined} />
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {loading ? (
+              <>
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+              </>
+            ) : (
+              totalPages > 0 && (
+                <>
+                  <span className="ui-chip tabular-nums">
+                    Page {currentPage} / {Math.min(totalPages, 500)}
+                  </span>
+                  <span className="ui-chip tabular-nums">
+                    {totalResults.toLocaleString()} results
+                  </span>
+                </>
+              )
+            )}
+          </div>
+        </header>
+
+        {loading ? (
+          <GridSkeleton count={20} />
+        ) : items.length > 0 ? (
+          <Grid
+            movies={isTv ? undefined : items}
+            tvShows={isTv ? items : undefined}
+          />
         ) : (
-          <div className="h-screen flex flex-col justify-center">
-            <h1 className="text-4xl font-bold">No Data Found</h1>
+          <div className="ui-surface py-24 text-center space-y-3">
+            <h2 className="text-2xl font-bold">No {mediaLabel.toLowerCase()} found</h2>
+            <p className="text-sm text-base-content/70">
+              This genre may only have listings under{" "}
+              {isTv ? "Movies" : "TV Shows"}.
+            </p>
+            <Link
+              to={`/${isTv ? "movie" : "tv"}/genre/${genreId}/1`}
+              className="ui-btn-subtle rounded-full mt-2"
+            >
+              Switch to {isTv ? "Movies" : "TV Shows"}
+            </Link>
           </div>
         )}
+
+        {!loading && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        )}
       </div>
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-      />
-    </div>
+    </main>
   );
 }

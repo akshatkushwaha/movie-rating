@@ -15,6 +15,10 @@ export default function TvShowTrend({ category = "popular" }) {
   const parsedPage = parseInt(page, 10);
   const currentPage = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
   const title = category === "on_air" ? "On Air TV Shows" : "Popular TV Shows";
+  const subtitle =
+    category === "on_air"
+      ? "Series currently airing new episodes."
+      : "The highest-buzz TV shows viewers are binging right now.";
 
   const [tvShows, setTvShows] = useState([]);
   const [totalPages, setTotalPages] = useState(0);
@@ -65,21 +69,6 @@ export default function TvShowTrend({ category = "popular" }) {
     [navigate, category]
   );
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center bg-base-300 text-base-content min-h-screen">
-        <div className="container flex flex-col items-center w-full">
-          <h1 className="text-4xl font-bold text-center p-4">{title}</h1>
-          <div className="flex flex-row justify-between w-full md:pb-8 px-4 md:px-20">
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
-          </div>
-          <GridSkeleton count={20} />
-        </div>
-      </div>
-    );
-  }
-
   if (error) {
     return (
       <ErrorState
@@ -90,32 +79,60 @@ export default function TvShowTrend({ category = "popular" }) {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center bg-base-300 text-base-content">
-      <div className="container flex flex-col items-center">
-        {tvShows.length > 0 ? (
-          <div className="flex flex-col items-center w-full">
-            <h1 className="text-4xl font-bold text-center p-4">{title}</h1>
-            <div className="flex flex-row flex-wrap justify-between w-full md:pb-8 px-4 md:px-20">
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Page {currentPage} of {Math.min(totalPages, 500)} Pages
-              </p>
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Total Results: {totalResults}
-              </p>
-            </div>
-            <Grid tvShows={tvShows} />
+    <main className="w-full min-h-screen bg-base-300 text-base-content">
+      <div className="max-w-screen-2xl mx-auto px-4 md:px-8 py-8">
+        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 pb-6 border-b border-base-content/10">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary">
+              Discover &bull; TV Shows
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+              {title}
+            </h1>
+            <p className="text-sm text-base-content/70 max-w-xl">{subtitle}</p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {loading ? (
+              <>
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+              </>
+            ) : (
+              totalPages > 0 && (
+                <>
+                  <span className="ui-chip tabular-nums">
+                    Page {currentPage} / {Math.min(totalPages, 500)}
+                  </span>
+                  <span className="ui-chip tabular-nums">
+                    {totalResults.toLocaleString()} shows
+                  </span>
+                </>
+              )
+            )}
+          </div>
+        </header>
+
+        {loading ? (
+          <GridSkeleton count={20} />
+        ) : tvShows.length > 0 ? (
+          <Grid tvShows={tvShows} />
         ) : (
-          <div className="h-screen flex flex-col justify-center">
-            <h1 className="text-4xl font-bold">No TV Shows Found</h1>
+          <div className="ui-surface py-24 text-center">
+            <h2 className="text-2xl font-bold mb-2">No TV shows found</h2>
+            <p className="text-sm text-base-content/70">
+              Try returning to an earlier page.
+            </p>
           </div>
         )}
+
+        {!loading && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        )}
       </div>
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-      />
-    </div>
+    </main>
   );
 }

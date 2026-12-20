@@ -13,6 +13,7 @@ import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import MediaRow from "../components/MediaRow";
 import ErrorState from "../components/ErrorState";
 import { tmdbImageUrl } from "../utils/image";
+import { formatRating, getRatingToneClass } from "../utils/format";
 
 import {
   getNowPlayingMovies,
@@ -35,19 +36,19 @@ function HeroSkeleton() {
     <section
       aria-busy="true"
       aria-label="Loading featured title"
-      className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[580px] bg-base-200 overflow-hidden"
+      className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[600px] bg-base-200 overflow-hidden"
     >
       <div className="skeleton-shimmer absolute inset-0" />
-      <div className="container mx-auto relative z-10 px-4 md:px-8 py-10 md:py-16 flex flex-col justify-end min-h-[420px] md:min-h-[540px] lg:min-h-[580px]">
+      <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 py-10 md:py-16 flex flex-col justify-end min-h-[420px] md:min-h-[540px] lg:min-h-[600px]">
         <div className="max-w-2xl space-y-4">
           <div className="skeleton-shimmer h-6 w-40 rounded-full" />
-          <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded" />
-          <div className="skeleton-shimmer h-5 w-1/2 rounded" />
-          <div className="skeleton-shimmer h-4 w-full rounded" />
-          <div className="skeleton-shimmer h-4 w-5/6 rounded" />
+          <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded-xl" />
+          <div className="skeleton-shimmer h-5 w-1/2 rounded-lg" />
+          <div className="skeleton-shimmer h-4 w-full rounded-lg" />
+          <div className="skeleton-shimmer h-4 w-5/6 rounded-lg" />
           <div className="flex gap-3 pt-2">
-            <div className="skeleton-shimmer h-11 w-36 rounded-lg" />
-            <div className="skeleton-shimmer h-11 w-36 rounded-lg" />
+            <div className="skeleton-shimmer h-11 w-36 rounded-xl" />
+            <div className="skeleton-shimmer h-11 w-36 rounded-xl" />
           </div>
         </div>
       </div>
@@ -212,10 +213,8 @@ export default function Home() {
     activeHero?.first_air_date ||
     ""
   ).slice(0, 4);
-  const heroRating =
-    typeof activeHero?.vote_average === "number" && activeHero.vote_average > 0
-      ? activeHero.vote_average.toFixed(1)
-      : null;
+  const heroRating = formatRating(activeHero?.vote_average);
+  const heroRatingTone = getRatingToneClass(activeHero?.vote_average);
 
   const trendingItems = trendingCache[trendingWindow];
 
@@ -233,7 +232,7 @@ export default function Home() {
           onMouseLeave={() => setHeroPaused(false)}
           onFocus={() => setHeroPaused(true)}
           onBlur={() => setHeroPaused(false)}
-          className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[580px] overflow-hidden bg-base-200"
+          className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[600px] overflow-hidden bg-base-200"
         >
           <div className="absolute inset-0">
             <ImageWithSkeleton
@@ -250,29 +249,29 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-t from-base-300 via-base-300/20 to-transparent" />
           </div>
 
-          <div className="container mx-auto relative z-10 px-4 md:px-8 min-h-[420px] md:min-h-[540px] lg:min-h-[580px] flex flex-col justify-end py-10 md:py-16">
+          <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 min-h-[420px] md:min-h-[540px] lg:min-h-[600px] flex flex-col justify-end py-10 md:py-16">
             <div className="max-w-2xl space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary text-primary-content px-3 py-1 text-xs md:text-sm font-semibold shadow">
-                  <SparklesIcon className="w-4 h-4" />#{heroIndex + 1} Trending
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 backdrop-blur-md text-primary-content px-3 py-1 text-xs font-semibold shadow-lg shadow-primary/25">
+                  <SparklesIcon className="w-3.5 h-3.5" />#{heroIndex + 1} Trending
                 </span>
-                <span className="rounded-full bg-base-100/80 backdrop-blur px-3 py-1 text-xs md:text-sm font-semibold uppercase tracking-wide">
+                <span className="rounded-full bg-base-100/60 backdrop-blur-md border border-base-content/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
                   {heroType === "tv" ? "TV Show" : "Movie"}
                 </span>
                 {heroRating && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-info text-info-content px-3 py-1 text-xs md:text-sm font-bold">
-                    <StarIcon className="w-4 h-4" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-base-100/70 backdrop-blur-md border border-base-content/20 px-3 py-1 text-xs font-bold tabular-nums">
+                    <StarIcon className={`w-3.5 h-3.5 ${heroRatingTone}`} />
                     {heroRating}
                   </span>
                 )}
                 {heroYear && (
-                  <span className="text-sm font-semibold opacity-90 px-1">
+                  <span className="text-sm font-semibold text-base-content/80 px-1 tabular-nums">
                     {heroYear}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08]">
                 {heroTitle}
               </h1>
 
@@ -285,7 +284,7 @@ export default function Home() {
                       <Link
                         key={id}
                         to={`/${heroType}/genre/${id}/1`}
-                        className="rounded-full bg-neutral/80 text-neutral-content px-3 py-1 text-xs font-semibold hover:bg-neutral transition"
+                        className="rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/20 px-3 py-1 text-xs font-medium text-base-content/90 hover:bg-primary hover:text-primary-content hover:border-primary transition-colors"
                       >
                         {name}
                       </Link>
@@ -295,7 +294,7 @@ export default function Home() {
               )}
 
               {activeHero.overview && (
-                <p className="text-sm md:text-base text-base-content/90 line-clamp-3 max-w-xl leading-relaxed">
+                <p className="text-sm md:text-[15px] text-base-content/90 line-clamp-3 max-w-xl leading-relaxed">
                   {activeHero.overview}
                 </p>
               )}
@@ -303,14 +302,14 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   to={`/${heroType}/${activeHero.id}`}
-                  className="btn btn-primary gap-2"
+                  className="ui-btn-primary rounded-full px-6"
                 >
                   <InformationCircleIcon className="w-5 h-5" />
                   View Details
                 </Link>
                 <Link
                   to={heroType === "tv" ? "/tv/popular/1" : "/movie/popular/1"}
-                  className="btn btn-outline bg-base-100/40 backdrop-blur"
+                  className="ui-btn-glass rounded-full px-6"
                 >
                   Browse {heroType === "tv" ? "TV Shows" : "Movies"}
                 </Link>
@@ -318,7 +317,7 @@ export default function Home() {
             </div>
 
             {heroItems.length > 1 && (
-              <div className="flex items-center justify-between md:justify-end gap-3 mt-8">
+              <div className="flex items-center justify-between md:justify-end gap-2.5 mt-8">
                 <button
                   type="button"
                   aria-label="Previous featured title"
@@ -327,11 +326,11 @@ export default function Home() {
                       (prev) => (prev - 1 + heroItems.length) % heroItems.length
                     )
                   }
-                  className="btn btn-circle btn-sm bg-base-100/70 backdrop-blur border-none hover:bg-primary hover:text-primary-content"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/20 text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition-all"
                 >
                   <ChevronLeftIcon className="w-4 h-4" />
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 rounded-full bg-base-100/40 backdrop-blur-md border border-base-content/10 px-3 py-2">
                   {heroItems.map((item, idx) => (
                     <button
                       key={`${item.media_type || "movie"}-${item.id}`}
@@ -339,9 +338,9 @@ export default function Home() {
                       aria-label={`Show slide ${idx + 1}: ${item.title || item.name}`}
                       aria-current={idx === heroIndex ? "true" : undefined}
                       onClick={() => setHeroIndex(idx)}
-                      className={`h-2 rounded-full transition-all ${
+                      className={`h-2 rounded-full transition-all duration-300 ${
                         idx === heroIndex
-                          ? "w-8 bg-primary"
+                          ? "w-7 bg-primary"
                           : "w-2 bg-base-content/40 hover:bg-base-content/70"
                       }`}
                     />
@@ -353,7 +352,7 @@ export default function Home() {
                   onClick={() =>
                     setHeroIndex((prev) => (prev + 1) % heroItems.length)
                   }
-                  className="btn btn-circle btn-sm bg-base-100/70 backdrop-blur border-none hover:bg-primary hover:text-primary-content"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/20 text-base-content hover:bg-primary hover:text-primary-content hover:border-primary transition-all"
                 >
                   <ChevronRightIcon className="w-4 h-4" />
                 </button>
@@ -367,16 +366,16 @@ export default function Home() {
       {genreDB?.length > 0 && (
         <section
           aria-label="Browse by genre"
-          className="container mx-auto px-4 md:px-8 pt-6 pb-2"
+          className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-6 pb-2"
         >
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex shrink-0 bg-base-200 rounded-lg p-1 w-fit">
+            <div className="inline-flex shrink-0 bg-base-100/70 border border-base-content/10 rounded-full p-1 w-fit backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setGenreMode("movie")}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
                   genreMode === "movie"
-                    ? "bg-primary text-primary-content shadow"
+                    ? "bg-primary text-primary-content shadow-sm"
                     : "text-base-content/70 hover:text-base-content"
                 }`}
               >
@@ -385,9 +384,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setGenreMode("tv")}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition ${
+                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
                   genreMode === "tv"
-                    ? "bg-primary text-primary-content shadow"
+                    ? "bg-primary text-primary-content shadow-sm"
                     : "text-base-content/70 hover:text-base-content"
                 }`}
               >
@@ -399,7 +398,7 @@ export default function Home() {
                 <Link
                   key={genre.id}
                   to={`/${genreMode}/genre/${genre.id}/1`}
-                  className="shrink-0 rounded-full bg-base-100 hover:bg-primary hover:text-primary-content px-3.5 py-1.5 text-xs md:text-sm font-semibold transition border border-base-content/10"
+                  className="shrink-0 ui-chip-interactive py-1.5 px-3.5 text-xs md:text-[13px]"
                 >
                   {genre.name}
                 </Link>
@@ -414,15 +413,16 @@ export default function Home() {
         title="Trending Now"
         items={trendingItems}
         loading={loading || trendingLoading}
+        showMediaType
         priorityCount={5}
         headerExtra={
-          <div className="flex bg-base-200 rounded-lg p-1">
+          <div className="inline-flex bg-base-100/70 border border-base-content/10 rounded-full p-1 backdrop-blur-md">
             <button
               type="button"
               onClick={() => handleTrendingWindowChange("day")}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
                 trendingWindow === "day"
-                  ? "bg-accent text-accent-content shadow"
+                  ? "bg-primary text-primary-content shadow-sm"
                   : "text-base-content/70 hover:text-base-content"
               }`}
             >
@@ -431,9 +431,9 @@ export default function Home() {
             <button
               type="button"
               onClick={() => handleTrendingWindowChange("week")}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
                 trendingWindow === "week"
-                  ? "bg-accent text-accent-content shadow"
+                  ? "bg-primary text-primary-content shadow-sm"
                   : "text-base-content/70 hover:text-base-content"
               }`}
             >
