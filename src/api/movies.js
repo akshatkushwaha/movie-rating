@@ -71,8 +71,32 @@ export const getMovieImages = async (id) => {
   return data;
 };
 
+export const getMovieWatchProviders = async (id) => {
+  const { data } = await apiClient.get(`/movie/${id}/watch/providers`);
+  return data;
+};
+
+export const getMovieReviews = async (id, page = 1) => {
+  const { data } = await apiClient.get(`/movie/${id}/reviews`, {
+    params: { page },
+  });
+  return data;
+};
+
 export const searchMulti = async (query, page = 1, signal) => {
   const { data } = await apiClient.get("/search/multi", {
+    params: { query, page },
+    signal,
+  });
+  return data;
+};
+
+export const searchByType = async (type, query, page = 1, signal) => {
+  const endpoint =
+    type === "movie" || type === "tv" || type === "person"
+      ? `/search/${type}`
+      : "/search/multi";
+  const { data } = await apiClient.get(endpoint, {
     params: { query, page },
     signal,
   });

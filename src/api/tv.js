@@ -10,6 +10,11 @@ export const getOnAirTvShows = async (page = 1) => {
   return data;
 };
 
+export const getTopRatedTvShows = async (page = 1) => {
+  const { data } = await apiClient.get("/tv/top_rated", { params: { page } });
+  return data;
+};
+
 export const getTvDetails = async (id) => {
   const { data } = await apiClient.get(`/tv/${id}`);
   return data;
@@ -49,5 +54,17 @@ export const getTvByGenre = async (genreId, page = 1) => {
 
 export const getSeasonsDetails = async (id, seasonNumber) => {
   const { data } = await apiClient.get(`/tv/${id}/season/${seasonNumber}`);
+  return data;
+};
+
+export const getTvWatchProviders = async (id) => {
+  const { data } = await apiClient.get(`/tv/${id}/watch/providers`);
+  return data;
+};
+
+export const getTvReviews = async (id, page = 1) => {
+  const { data } = await apiClient.get(`/tv/${id}/reviews`, {
+    params: { page },
+  });
   return data;
 };
