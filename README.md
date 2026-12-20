@@ -5,12 +5,13 @@ A movie and TV discovery web app powered by [The Movie Database (TMDB) API](http
 ## Features
 
 - **Home spotlight** — Auto-rotating trending hero, genre discovery ribbon (separate Movie/TV lists), *Today / This Week* trending toggle, *Top 10 Rated* strip, and curated rows.
-- **Browse & filter** — Popular and upcoming movies, popular and on-air TV shows, and genre discovery with movie/TV switching and TMDB-safe pagination.
-- **Multi-search** — Debounced navbar search dropdown with abortable requests and a full paginated search page for movies, TV shows, and people.
-- **Rich detail pages** — Full-bleed backdrop heroes, trailers, image/poster lightbox with keyboard navigation, cast carousels, similar titles, and person biographies.
+- **Browse & filter** — Popular, top-rated, and upcoming movies; popular, top-rated, and on-air TV shows; and genre discovery with movie/TV switching and TMDB-safe pagination.
+- **Multi-search** — Debounced navbar search dropdown with abortable requests and a full paginated search page with `All / Movies / TV Shows / People` filters.
+- **Rich detail pages** — Full-bleed backdrop heroes, trailers, streaming watch providers, box office & production info, reviews, image/poster lightbox with keyboard navigation, cast carousels, similar titles, and person acting + crew filmographies.
+- **TMDB account lists** — Favorites, watchlist, personal 1–10 ratings, and a `/account` (*My Lists*) page with session revocation on sign-out.
 - **TV episode ratings heatmap** — Lazy-loaded, scrollable season-by-episode ratings grid with tooltips and contrast-aware color tiers.
 - **Smooth loading** — Reserved-aspect-ratio shimmer skeleton frames and local SVG fallbacks to prevent layout shift.
-- **Themes & TMDB auth** — 16 persisted DaisyUI themes and optional TMDB login.
+- **Themes & CI** — 16 persisted DaisyUI themes, Jest + React Testing Library tests, and GitHub Actions workflows for tests, builds, and repo hygiene checks.
 
 ## Getting Started
 
@@ -31,7 +32,15 @@ A movie and TV discovery web app powered by [The Movie Database (TMDB) API](http
 
 - `npm start` — Run the development server at `http://localhost:3000`.
 - `npm run build` — Build the production bundle into `build/`.
-- `npm test` — Run the test runner in watch mode.
+- `npm test` — Run the test runner in watch mode (use `CI=true npm test -- --watchAll=false` for a single CI run).
+
+## CI & Testing
+
+- **Tests** — Unit and component tests live alongside source files (`*.test.js` / `*.test.jsx`) using Jest and React Testing Library (`src/setupTests.js`).
+- **GitHub Actions** —
+  - `.github/workflows/ci.yml` runs tests and a production build on pushes and PRs to `master`/`main`.
+  - `.github/workflows/code-checks.yml` prevents tracked `.env` files, `via.placeholder.com`, `reloadDocument`, and non-standard Tailwind 3.2 opacity modifiers.
+  - `.github/dependabot.yml` schedules weekly npm and GitHub Actions updates.
 
 ## Deployment
 
