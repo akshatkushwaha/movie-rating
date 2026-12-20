@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { PlayCircleIcon } from "@heroicons/react/24/outline";
+import {
+  ArrowTopRightOnSquareIcon,
+  CalendarIcon,
+  ClockIcon,
+} from "@heroicons/react/24/outline";
+import { PlayIcon, StarIcon } from "@heroicons/react/24/solid";
 
-import MovieCard from "../components/Card";
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
+import MediaRow from "../components/MediaRow";
 import ErrorState from "../components/ErrorState";
 import FullScreenImagePopup from "../components/FullScreenImagePopup";
 import { tmdbImageUrl } from "../utils/image";
+import {
+  formatRating,
+  formatRuntime,
+  getRatingToneClass,
+} from "../utils/format";
 
 import {
   getMovie,
@@ -16,6 +26,52 @@ import {
   getMovieVideos,
   getMovieImages,
 } from "../api/movies";
+
+function SectionHeading({ title, count }) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-lg md:text-2xl font-bold tracking-tight text-base-content mb-4">
+      <span
+        aria-hidden="true"
+        className="inline-block h-5 md:h-6 w-1 rounded-full bg-primary"
+      />
+      {title}
+      {typeof count === "number" && (
+        <span className="text-xs font-semibold text-base-content/50 tabular-nums">
+          ({count})
+        </span>
+      )}
+    </h2>
+  );
+}
+
+function DetailsSkeleton() {
+  return (
+    <div className="w-full min-h-screen bg-base-300">
+      <div className="relative w-full min-h-[460px] md:min-h-[540px] bg-base-200 overflow-hidden">
+        <div className="skeleton-shimmer absolute inset-0 opacity-60" />
+        <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 py-10 md:py-16 flex flex-col md:flex-row gap-8 items-center md:items-end">
+          <div className="w-56 md:w-72 shrink-0">
+            <div className="skeleton-shimmer w-full aspect-[2/3] rounded-2xl" />
+          </div>
+          <div className="w-full space-y-4 max-w-2xl">
+            <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded-xl" />
+            <div className="skeleton-shimmer h-5 w-1/2 rounded-lg" />
+            <div className="flex gap-2">
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+            </div>
+            <div className="flex gap-3 pt-2">
+              <div className="skeleton-shimmer h-11 w-36 rounded-full" />
+              <div className="skeleton-shimmer h-11 w-36 rounded-full" />
+            </div>
+            <div className="skeleton-shimmer h-4 w-full rounded-lg mt-4" />
+            <div className="skeleton-shimmer h-4 w-5/6 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function MovieDetails() {
   const { id } = useParams();
@@ -123,26 +179,7 @@ export default function MovieDetails() {
   }, [id, retryCount]);
 
   if (loading) {
-    return (
-      <div className="w-full min-h-screen bg-base-300">
-        <div className="flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl gap-6">
-          <div className="w-60 md:w-1/4 px-4 md:px-0">
-            <div className="skeleton-shimmer w-full aspect-[2/3] rounded-lg" />
-          </div>
-          <div className="w-full mx-4 md:mx-0 md:w-2/3 space-y-4">
-            <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded" />
-            <div className="skeleton-shimmer h-5 w-1/3 rounded" />
-            <div className="flex gap-2">
-              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
-              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
-            </div>
-            <div className="skeleton-shimmer h-4 w-full rounded mt-6" />
-            <div className="skeleton-shimmer h-4 w-11/12 rounded" />
-            <div className="skeleton-shimmer h-4 w-4/5 rounded" />
-          </div>
-        </div>
-      </div>
-    );
+    return <DetailsSkeleton />;
   }
 
   if (error) {
@@ -155,11 +192,18 @@ export default function MovieDetails() {
   }
 
   const overview = movie.overview || "";
-  const shouldTruncateOverview = overview.length > 300;
+  const shouldTruncateOverview = overview.length > 320;
   const displayedOverview =
     showFullOverview || !shouldTruncateOverview
       ? overview
-      : overview.substring(0, 300) + "...";
+      : overview.substring(0, 320) + "...";
+
+  const rating = formatRating(movie.vote_average);
+  const ratingTone = getRatingToneClass(movie.vote_average);
+  const runtimeLabel = formatRuntime(movie.runtime);
+  const trailer =
+    videos.find((v) => v.site === "YouTube" && v.type === "Trailer") ||
+    videos.find((v) => v.site === "YouTube");
 
   return (
     <>
@@ -172,223 +216,299 @@ export default function MovieDetails() {
         title={movie.title}
       />
 
-      <div className="w-full bg-base-300">
-        <div className="flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl">
-          <div className="px-10 w-full max-w-xs md:max-w-none md:px-0 md:w-1/4 overflow-hidden rounded-lg md:mx-5">
-            <ImageWithSkeleton
-              src={tmdbImageUrl(movie.poster_path, "w500")}
-              alt={movie.title}
-              aspectClass="aspect-[2/3]"
-              loading="eager"
-              fallbackText={movie.title || "Movie"}
-              placeholderWidth={500}
-              placeholderHeight={750}
-              className="rounded-lg"
-            />
-          </div>
-          <div className="mt-4 md:mt-0 mx-4 md:mx-0 md:w-2/3 text-gray-100">
-            <h1 className="text-3xl md:text-5xl font-bold text-center md:text-left">
-              {movie.title}
-            </h1>
-            <div className="py-2">
-              <div>
-                <h2 className="py-1 text-sm md:text-base text-center md:text-left font-mono font-semibold">
-                  {movie.runtime ? `${movie.runtime} min | ` : ""}
-                  {movie.release_date || "Release date TBA"}
-                </h2>
-              </div>
-              <div className="flex flex-row flex-wrap gap-2 pt-1">
-                {movie.genres?.map((genre) => (
-                  <Link key={genre.id} to={`/movie/genre/${genre.id}/1`}>
-                    <span className="inline-block py-1 px-2 text-sm md:text-base font-mono font-semibold bg-gray-800 rounded-full">
-                      {genre.name}
-                    </span>
-                  </Link>
-                ))}
-              </div>
+      <main className="w-full min-h-screen bg-base-300 text-base-content pb-12">
+        {/* Full-bleed Backdrop Hero */}
+        <section className="relative w-full overflow-hidden bg-base-200">
+          {movie.backdrop_path && (
+            <div className="absolute inset-0">
+              <ImageWithSkeleton
+                src={tmdbImageUrl(movie.backdrop_path, "w1280")}
+                alt=""
+                aspectClass="h-full"
+                loading="eager"
+                placeholderWidth={1280}
+                placeholderHeight={720}
+                className="h-full"
+                imgClassName="object-cover object-top"
+              />
             </div>
-            {movie.homepage && (
-              <a
-                href={movie.homepage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold"
-              >
-                <div className="flex flex-row flex-wrap items-center justify-center md:justify-start">
-                  <PlayCircleIcon className="h-8 w-8" />
-                  <span className="text-sm md:text-base">Watch Here</span>
-                </div>
-              </a>
-            )}
-            {externalIds.imdb_id && (
-              <div className="flex flex-row flex-wrap items-end">
-                <h2 className="text-lg md:text-xl font-bold">
-                  External Links:{" "}
-                </h2>
-                <a
-                  href={`https://www.imdb.com/title/${externalIds.imdb_id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pl-5"
-                >
-                  <img
-                    src="https://img.icons8.com/color/48/000000/imdb.png"
-                    alt="IMDb"
-                    className="h-10 item-end"
-                  />
-                </a>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-base-300 via-base-300/90 to-base-300/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-base-300 via-base-300/50 to-base-300/30" />
+
+          <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 py-10 md:py-16">
+            <div className="flex flex-col md:flex-row items-center md:items-end gap-8">
+              <div className="w-56 sm:w-64 md:w-72 shrink-0 rounded-2xl overflow-hidden shadow-2xl border border-base-content/20 bg-base-100">
+                <ImageWithSkeleton
+                  src={tmdbImageUrl(movie.poster_path, "w500")}
+                  alt={movie.title}
+                  aspectClass="aspect-[2/3]"
+                  loading="eager"
+                  fallbackText={movie.title || "Movie"}
+                  placeholderWidth={500}
+                  placeholderHeight={750}
+                />
               </div>
-            )}
-            {overview && (
-              <div className="container py-4">
-                <h2 className="text-3xl font-bold">Overview</h2>
-                <p className="text-lg py-4 text-justify">
-                  {displayedOverview}
-                  {shouldTruncateOverview && (
-                    <span
-                      className="text-sm font-bold cursor-pointer"
-                      onClick={() => setShowFullOverview(!showFullOverview)}
-                    >
-                      {showFullOverview ? " Show Less" : " Show More"}
+
+              <div className="flex-1 text-center md:text-left space-y-4 max-w-3xl">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                  {rating && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-base-100/70 backdrop-blur-md border border-base-content/20 px-3 py-1 text-xs font-bold tabular-nums">
+                      <StarIcon className={`w-4 h-4 ${ratingTone}`} />
+                      {rating}
+                      <span className="text-base-content/50 font-medium">
+                        / 10
+                      </span>
+                      {movie.vote_count > 0 && (
+                        <span className="text-base-content/50 font-normal">
+                          ({movie.vote_count.toLocaleString()})
+                        </span>
+                      )}
                     </span>
                   )}
-                </p>
+                  {runtimeLabel && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/10 px-3 py-1 text-xs font-medium">
+                      <ClockIcon className="w-3.5 h-3.5 text-base-content/60" />
+                      {runtimeLabel}
+                    </span>
+                  )}
+                  {movie.release_date && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/10 px-3 py-1 text-xs font-medium tabular-nums">
+                      <CalendarIcon className="w-3.5 h-3.5 text-base-content/60" />
+                      {movie.release_date}
+                    </span>
+                  )}
+                  {movie.status && (
+                    <span className="rounded-full bg-primary/20 text-primary border border-primary/25 px-3 py-1 text-xs font-semibold">
+                      {movie.status}
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
+                    {movie.title}
+                  </h1>
+                  {movie.tagline && (
+                    <p className="text-sm md:text-base italic text-base-content/70">
+                      &ldquo;{movie.tagline}&rdquo;
+                    </p>
+                  )}
+                </div>
+
+                {movie.genres?.length > 0 && (
+                  <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                    {movie.genres.map((genre) => (
+                      <Link
+                        key={genre.id}
+                        to={`/movie/genre/${genre.id}/1`}
+                        className="ui-chip-interactive bg-base-100/50 backdrop-blur-md"
+                      >
+                        {genre.name}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1">
+                  {trailer && (
+                    <a
+                      href={`https://www.youtube.com/watch?v=${trailer.key}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-btn-primary rounded-full px-6"
+                    >
+                      <PlayIcon className="w-4 h-4" />
+                      Watch Trailer
+                    </a>
+                  )}
+                  {movie.homepage && (
+                    <a
+                      href={movie.homepage}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-btn-glass rounded-full px-5"
+                    >
+                      Official Site
+                      <ArrowTopRightOnSquareIcon className="w-4 h-4" />
+                    </a>
+                  )}
+                  {externalIds.imdb_id && (
+                    <a
+                      href={`https://www.imdb.com/title/${externalIds.imdb_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ui-btn-subtle rounded-full px-4 font-bold tracking-tight"
+                    >
+                      IMDb
+                      <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 opacity-70" />
+                    </a>
+                  )}
+                </div>
+
+                {overview && (
+                  <div className="pt-2 max-w-2xl">
+                    <h2 className="text-xs font-bold uppercase tracking-widest text-base-content/50 mb-1.5">
+                      Overview
+                    </h2>
+                    <p className="text-sm md:text-[15px] text-base-content/90 leading-relaxed">
+                      {displayedOverview}
+                      {shouldTruncateOverview && (
+                        <button
+                          type="button"
+                          className="ml-1.5 text-primary font-semibold hover:underline"
+                          onClick={() => setShowFullOverview((prev) => !prev)}
+                        >
+                          {showFullOverview ? "Show less" : "Show more"}
+                        </button>
+                      )}
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* Videos */}
         {videos.length > 0 && (
-          <div className="container mx-auto">
-            <h2 className="text-3xl font-bold p-4 md:p-10">Videos</h2>
-            <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
+          <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+            <SectionHeading title="Videos" count={videos.length} />
+            <div className="_scroll flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2">
               {videos.map((video) => (
                 <a
                   key={video.id}
                   href={`https://www.youtube.com/watch?v=${video.key}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="group shrink-0 w-56 md:w-64 space-y-2"
                 >
-                  <div className="flex flex-col items-start mx-2 md:mx-3">
-                    <div className="movie-details_videos w-48 overflow-hidden rounded-lg">
-                      <ImageWithSkeleton
-                        src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`}
-                        alt={video.name}
-                        aspectClass="aspect-video"
-                        fallbackText={video.name || "Video"}
-                        placeholderWidth={480}
-                        placeholderHeight={270}
-                      />
+                  <div className="relative rounded-2xl overflow-hidden border border-base-content/10 bg-base-100">
+                    <ImageWithSkeleton
+                      src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`}
+                      alt={video.name}
+                      aspectClass="aspect-video"
+                      fallbackText={video.name || "Video"}
+                      placeholderWidth={480}
+                      placeholderHeight={270}
+                      imgClassName="transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/25 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                      <span className="h-11 w-11 rounded-full bg-base-100/90 text-base-content backdrop-blur-md flex items-center justify-center shadow-lg transition-transform group-hover:scale-110">
+                        <PlayIcon className="w-5 h-5 ml-0.5" />
+                      </span>
                     </div>
-                    <span className="text-base font-bold line-clamp-2 w-48">
-                      {video.name}
-                    </span>
                   </div>
+                  <p className="text-sm font-semibold line-clamp-2 group-hover:text-primary transition-colors">
+                    {video.name}
+                  </p>
                 </a>
               ))}
             </div>
-          </div>
+          </section>
         )}
+
+        {/* Backdrops */}
         {images.length > 0 && (
-          <div className="container mx-auto">
-            <h2 className="text-3xl font-bold p-4 md:p-10">Images</h2>
-            <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
+          <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+            <SectionHeading title="Backdrops" count={images.length} />
+            <div className="_scroll flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2">
               {images.map((image, index) => (
-                <div key={image.file_path || index} className="mx-2 md:mx-3 shrink-0">
-                  <div
-                    className="movie-details_images w-72 overflow-hidden rounded-lg cursor-pointer"
-                    onClick={() => {
-                      setFullScreenImageIndex(index);
-                      setPosterOrImage("image");
-                      setFullScreenImage(true);
-                      document.body.classList.add("overflow-hidden");
-                    }}
-                  >
-                    <ImageWithSkeleton
-                      src={tmdbImageUrl(image.file_path, "w500")}
-                      alt={movie.title}
-                      aspectClass="aspect-video"
-                      fallbackText={movie.title || "Backdrop"}
-                      placeholderWidth={500}
-                      placeholderHeight={281}
-                    />
-                  </div>
-                </div>
+                <button
+                  key={image.file_path || index}
+                  type="button"
+                  onClick={() => {
+                    setFullScreenImageIndex(index);
+                    setPosterOrImage("image");
+                    setFullScreenImage(true);
+                    document.body.classList.add("overflow-hidden");
+                  }}
+                  className="group shrink-0 w-72 md:w-80 rounded-2xl overflow-hidden border border-base-content/10 hover:border-primary/40 transition-all cursor-pointer focus:outline-none"
+                >
+                  <ImageWithSkeleton
+                    src={tmdbImageUrl(image.file_path, "w500")}
+                    alt={`${movie.title} backdrop ${index + 1}`}
+                    aspectClass="aspect-video"
+                    fallbackText={movie.title || "Backdrop"}
+                    placeholderWidth={500}
+                    placeholderHeight={281}
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                  />
+                </button>
               ))}
             </div>
-          </div>
+          </section>
         )}
+
+        {/* Posters */}
         {posters.length > 0 && (
-          <div className="container mx-auto">
-            <h2 className="text-3xl font-bold p-4 md:p-10">Posters</h2>
-            <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
+          <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+            <SectionHeading title="Posters" count={posters.length} />
+            <div className="_scroll flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2">
               {posters.map((poster, index) => (
-                <div key={poster.file_path || index} className="mx-2 md:mx-3 shrink-0">
-                  <div
-                    className="movie-details_poster w-52 md:w-60 overflow-hidden rounded-lg cursor-pointer"
-                    onClick={() => {
-                      setFullScreenImageIndex(index);
-                      setPosterOrImage("poster");
-                      setFullScreenImage(true);
-                      document.body.classList.add("overflow-hidden");
-                    }}
-                  >
-                    <ImageWithSkeleton
-                      src={tmdbImageUrl(poster.file_path, "w342")}
-                      alt={movie.title}
-                      aspectClass="aspect-[2/3]"
-                      fallbackText={movie.title || "Poster"}
-                      placeholderWidth={342}
-                      placeholderHeight={513}
-                    />
-                  </div>
-                </div>
+                <button
+                  key={poster.file_path || index}
+                  type="button"
+                  onClick={() => {
+                    setFullScreenImageIndex(index);
+                    setPosterOrImage("poster");
+                    setFullScreenImage(true);
+                    document.body.classList.add("overflow-hidden");
+                  }}
+                  className="group shrink-0 w-40 md:w-48 rounded-2xl overflow-hidden border border-base-content/10 hover:border-primary/40 transition-all cursor-pointer focus:outline-none"
+                >
+                  <ImageWithSkeleton
+                    src={tmdbImageUrl(poster.file_path, "w342")}
+                    alt={`${movie.title} poster ${index + 1}`}
+                    aspectClass="aspect-[2/3]"
+                    fallbackText={movie.title || "Poster"}
+                    placeholderWidth={342}
+                    placeholderHeight={513}
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                  />
+                </button>
               ))}
             </div>
-          </div>
+          </section>
         )}
+
+        {/* Cast */}
         {cast.length > 0 && (
-          <div className="container mx-auto">
-            <h2 className="text-3xl font-bold p-4 md:p-10">Cast</h2>
-            <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
+          <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+            <SectionHeading title="Cast" count={cast.length} />
+            <div className="_scroll flex flex-row flex-nowrap gap-3 md:gap-4 overflow-x-auto pb-2">
               {cast.map((member) => (
                 <Link
                   key={member.credit_id || `${member.id}-${member.character}`}
                   to={`/person/${member.id}`}
+                  className="group shrink-0 w-36 md:w-40 rounded-2xl overflow-hidden bg-base-100/70 border border-base-content/10 hover:border-primary/40 hover:-translate-y-1 hover:shadow-xl transition-all duration-300"
                 >
-                  <div className="flex flex-col items-start mx-2 md:mx-3">
-                    <div className="w-32 overflow-hidden rounded-lg">
-                      <ImageWithSkeleton
-                        src={tmdbImageUrl(member.profile_path, "w300")}
-                        alt={member.name}
-                        aspectClass="aspect-[2/3]"
-                        fallbackText={member.name || "Cast"}
-                      />
-                    </div>
-                    <div className="flex flex-col w-32 line-clamp-4">
-                      <span className="text-base font-bold">{member.name}</span>
-                      <span className="text-base font-mono">
-                        {member.character}
-                      </span>
-                    </div>
+                  <ImageWithSkeleton
+                    src={tmdbImageUrl(member.profile_path, "w300")}
+                    alt={member.name}
+                    aspectClass="aspect-[2/3]"
+                    fallbackText={member.name || "Cast"}
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="p-2.5 space-y-0.5">
+                    <p className="text-sm font-semibold line-clamp-1 group-hover:text-primary transition-colors">
+                      {member.name}
+                    </p>
+                    <p className="text-xs text-base-content/60 line-clamp-1">
+                      {member.character}
+                    </p>
                   </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
-        {similar.length > 0 && (
-          <div className="container mx-auto bg-base-300">
-            <h2 className="text-3xl font-bold p-4 md:p-10">Similar Movies</h2>
-            <div className="_scroll flex flex-row flex-nowrap py-6 overflow-x-auto">
-              {similar.map((item) => (
-                <div key={item.id} className="mx-2 w-40 md:w-60 shrink-0">
-                  <MovieCard {...item} mediaType="movie" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+
+        {/* Similar Movies */}
+        <div className="pt-4">
+          <MediaRow title="Similar Movies" items={similar} mediaType="movie" />
+        </div>
+      </main>
     </>
   );
 }
