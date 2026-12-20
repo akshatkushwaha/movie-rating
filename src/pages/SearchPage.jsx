@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
 import { getMovieUsingQuery } from "../api/movies";
 import Grid from "../components/Grid";
@@ -56,7 +57,11 @@ export default function SearchPage() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .catch((err) => {
-        if (ignore || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
+        if (
+          ignore ||
+          err.name === "CanceledError" ||
+          err.code === "ERR_CANCELED"
+        ) {
           return;
         }
         console.error("Failed to fetch search results:", err);
@@ -79,27 +84,20 @@ export default function SearchPage() {
 
   if (!query) {
     return (
-      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-base-300 text-base-content px-4 text-center">
-        <h1 className="text-3xl font-bold mb-2">Search Movies, TV Shows & People</h1>
-        <p className="opacity-80">Enter a query in the search bar above to get started.</p>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center bg-base-300 text-base-content min-h-screen">
-        <div className="container flex flex-col items-center px-2 md:px-4 w-full">
-          <h1 className="text-3xl md:text-4xl font-bold text-center p-4">
-            Results for &ldquo;{query}&rdquo;
-          </h1>
-          <div className="flex flex-row justify-between w-full px-4 md:px-20 pb-6">
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
-            <div className="skeleton-shimmer h-5 w-32 rounded" />
+      <main className="min-h-[75vh] w-full flex flex-col items-center justify-center bg-base-300 text-base-content px-4">
+        <div className="ui-surface p-10 max-w-md text-center space-y-3">
+          <div className="mx-auto h-12 w-12 rounded-2xl bg-primary/20 text-primary flex items-center justify-center">
+            <MagnifyingGlassIcon className="h-6 w-6" />
           </div>
-          <GridSkeleton count={10} />
+          <h1 className="text-2xl font-bold tracking-tight">
+            Search MovieDB
+          </h1>
+          <p className="text-sm text-base-content/70">
+            Find movies, TV shows, actors, and directors using the search bar
+            above.
+          </p>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -115,45 +113,77 @@ export default function SearchPage() {
   const movies = results.filter((item) => item.media_type === "movie");
   const tvShows = results.filter((item) => item.media_type === "tv");
   const people = results.filter((item) => item.media_type === "person");
-  const hasAnyResults = movies.length > 0 || tvShows.length > 0 || people.length > 0;
+  const hasAnyResults =
+    movies.length > 0 || tvShows.length > 0 || people.length > 0;
 
   return (
-    <div className="flex flex-col items-center justify-center bg-base-300 text-base-content min-h-screen">
-      <div className="container flex flex-col items-center px-2 md:px-4">
-        <h1 className="text-3xl md:text-4xl font-bold text-center p-4">
-          Results for &ldquo;{query}&rdquo;
-        </h1>
-        {hasAnyResults ? (
-          <div className="flex flex-col w-full gap-8">
-            <div className="flex flex-row flex-wrap justify-between w-full px-4 md:px-20">
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Page {currentPage} of {Math.min(totalPages, 500)} Pages
-              </p>
-              <p className="text-sm md:text-base md:font-bold text-center">
-                Total Results: {totalResults}
-              </p>
-            </div>
+    <main className="w-full min-h-screen bg-base-300 text-base-content">
+      <div className="max-w-screen-2xl mx-auto px-4 md:px-8 py-8">
+        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 pb-6 border-b border-base-content/10">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-primary">
+              Search Results
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight break-words">
+              &ldquo;{query}&rdquo;
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {loading ? (
+              <>
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+                <div className="skeleton-shimmer h-7 w-28 rounded-full" />
+              </>
+            ) : (
+              totalPages > 0 && (
+                <>
+                  <span className="ui-chip tabular-nums">
+                    Page {currentPage} / {Math.min(totalPages, 500)}
+                  </span>
+                  <span className="ui-chip tabular-nums">
+                    {totalResults.toLocaleString()} results
+                  </span>
+                </>
+              )
+            )}
+          </div>
+        </header>
 
+        {loading ? (
+          <GridSkeleton count={10} />
+        ) : hasAnyResults ? (
+          <div className="flex flex-col gap-10">
             {people.length > 0 && (
-              <section className="w-full">
-                <h2 className="text-2xl font-bold px-2 md:px-0 mb-4">People</h2>
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 px-2 md:px-0">
+              <section className="space-y-4">
+                <h2 className="flex items-center gap-2.5 text-lg md:text-2xl font-bold tracking-tight">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-5 w-1 rounded-full bg-primary"
+                  />
+                  People
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
                   {people.map((person) => (
                     <Link
                       key={person.id}
                       to={`/person/${person.id}`}
-                      className="rounded overflow-hidden bg-base-100 transition hover:scale-105"
+                      className="group rounded-2xl overflow-hidden bg-base-100/70 border border-base-content/10 hover:border-primary/40 hover:-translate-y-1 hover:shadow-xl transition-all duration-300"
                     >
                       <ImageWithSkeleton
                         src={tmdbImageUrl(person.profile_path, "w342")}
                         alt={person.name}
                         aspectClass="aspect-[2/3]"
                         fallbackText={person.name || "Person"}
+                        imgClassName="transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="p-2">
-                        <p className="font-bold text-sm line-clamp-1">{person.name}</p>
+                      <div className="p-3">
+                        <p className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
+                          {person.name}
+                        </p>
                         {person.known_for_department && (
-                          <p className="text-xs opacity-75">{person.known_for_department}</p>
+                          <p className="text-xs text-base-content/60 mt-0.5">
+                            {person.known_for_department}
+                          </p>
                         )}
                       </div>
                     </Link>
@@ -163,25 +193,35 @@ export default function SearchPage() {
             )}
 
             {(movies.length > 0 || tvShows.length > 0) && (
-              <section className="w-full">
-                <h2 className="text-2xl font-bold px-2 md:px-0 mb-4">
-                  Movies & TV Shows
+              <section className="space-y-4">
+                <h2 className="flex items-center gap-2.5 text-lg md:text-2xl font-bold tracking-tight">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-5 w-1 rounded-full bg-primary"
+                  />
+                  Movies &amp; TV Shows
                 </h2>
-                <Grid movies={movies} tvShows={tvShows} />
+                <Grid movies={movies} tvShows={tvShows} showMediaType />
               </section>
             )}
           </div>
         ) : (
-          <div className="py-24 flex flex-col justify-center">
-            <h2 className="text-2xl font-bold">No results found</h2>
+          <div className="ui-surface py-24 text-center space-y-2">
+            <h2 className="text-2xl font-bold">No matches found</h2>
+            <p className="text-sm text-base-content/70">
+              Try a different title, actor, or spelling.
+            </p>
           </div>
         )}
+
+        {!loading && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        )}
       </div>
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-      />
-    </div>
+    </main>
   );
 }
