@@ -19,6 +19,7 @@ import PageNotFound from "./pages/PageNotFound";
 import GenreGrid from "./pages/GenreGrid";
 import Footer from "./components/Footer";
 import TvShowTrend from "./pages/TvShowTrend";
+import SearchPage from "./pages/SearchPage";
 
 export default function App() {
   const [searchParams] = useSearchParams();
@@ -49,10 +50,24 @@ export default function App() {
   };
 
   const fetchGenresDB = async () => {
-    const movieGenreDB = await getMoviesGenres();
-    const tvGenreDB = await getTvGenres();
-    const genreDB = [...movieGenreDB.data.genres, ...tvGenreDB.data.genres];
-    setGenreDB(genreDB);
+    try {
+      const [movieGenreDB, tvGenreDB] = await Promise.all([
+        getMoviesGenres(),
+        getTvGenres(),
+      ]);
+      const genreMap = new Map();
+      [
+        ...(movieGenreDB.data.genres || []),
+        ...(tvGenreDB.data.genres || []),
+      ].forEach((genre) => {
+        if (!genreMap.has(genre.id)) {
+          genreMap.set(genre.id, genre);
+        }
+      });
+      setGenreDB(Array.from(genreMap.values()));
+    } catch (err) {
+      console.error("Failed to fetch genres:", err);
+    }
   };
 
   if (error) {
@@ -79,17 +94,18 @@ export default function App() {
         <Routes>
           <Route index element={<PageNotFound />} />
           <Route path="movie/">
-            <Route path="popular/:page" element={<MovieTrend />} />
-            <Route path="upcoming/:page" element={<MovieTrend />} />
-            <Route path="genre/:id/:page" element={<GenreGrid />} />
+            <Route path="popular/:page" element={<MovieTrend category="popular" />} />
+            <Route path="upcoming/:page" element={<MovieTrend category="upcoming" />} />
+            <Route path="genre/:id/:page" element={<GenreGrid mediaType="movie" />} />
             <Route path=":id" element={<MovieDetails />} />
           </Route>
           <Route path="tv/">
-            <Route path="popular/:page" element={<TvShowTrend />} />
-            <Route path="on_air/:page" element={<TvShowTrend />} />
-            <Route path="genre/:id/:page" element={<GenreGrid />} />
+            <Route path="popular/:page" element={<TvShowTrend category="popular" />} />
+            <Route path="on_air/:page" element={<TvShowTrend category="on_air" />} />
+            <Route path="genre/:id/:page" element={<GenreGrid mediaType="tv" />} />
             <Route path=":id" element={<TvDetails />} />
           </Route>
+          <Route path="search/:page" element={<SearchPage />} />
           <Route path="/person/:id" element={<Person />} />
           <Route path="*" element={<PageNotFound />} />
         </Routes>
