@@ -12,6 +12,13 @@ const getPopularMovies = async (page) =>
     },
   });
 
+const getTrending = async (mediaType = "all", timeWindow = "week") =>
+  await axios.get(`${BASE_URL}/trending/${mediaType}/${timeWindow}`, {
+    params: {
+      api_key: api_key,
+    },
+  });
+
 const getMoviesGenres = async () =>
   await axios.get(BASE_URL + "/genre/movie/list", {
     params: {
@@ -129,6 +136,7 @@ const getMovieReviews = async (id) =>
 
 export {
   getPopularMovies,
+  getTrending,
   getMovie,
   getMoviesGenres,
   getMovieProviders,
