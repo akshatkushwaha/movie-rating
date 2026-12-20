@@ -1,90 +1,150 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
   XMarkIcon,
-  ArrowRightIcon,
-  ArrowLeftIcon,
 } from "@heroicons/react/24/outline";
 
-export default function FullScreenImagePopup(props) {
-  const [fullScreenImageLoading, setFullScreenImageLoading] = useState(true);
+import { tmdbImageUrl } from "../utils/image";
+
+export default function FullScreenImagePopup({
+  display,
+  setDisplay,
+  data = [],
+  fullScreenImageIndex = 0,
+  setFullScreenImageIndex,
+  title = "",
+}) {
+  const [status, setStatus] = useState("loading");
+
+  const closeModal = useCallback(() => {
+    setDisplay(false);
+    document.body.classList.remove("overflow-hidden");
+  }, [setDisplay]);
+
+  const showPrev = useCallback(() => {
+    if (!data.length) return;
+    setFullScreenImageIndex(
+      fullScreenImageIndex === 0 ? data.length - 1 : fullScreenImageIndex - 1
+    );
+  }, [data.length, fullScreenImageIndex, setFullScreenImageIndex]);
+
+  const showNext = useCallback(() => {
+    if (!data.length) return;
+    setFullScreenImageIndex(
+      fullScreenImageIndex === data.length - 1 ? 0 : fullScreenImageIndex + 1
+    );
+  }, [data.length, fullScreenImageIndex, setFullScreenImageIndex]);
+
+  useEffect(() => {
+    if (display) {
+      setStatus("loading");
+    }
+  }, [display, fullScreenImageIndex]);
+
+  useEffect(() => {
+    if (!display) return;
+
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") closeModal();
+      else if (event.key === "ArrowLeft") showPrev();
+      else if (event.key === "ArrowRight") showNext();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [display, closeModal, showPrev, showNext]);
+
+  useEffect(() => {
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+    };
+  }, []);
+
+  if (!display || !data.length) {
+    return null;
+  }
+
+  const currentItem = data[fullScreenImageIndex];
+  const imageUrl = tmdbImageUrl(currentItem?.file_path, "original");
 
   return (
-    <>
-      {props.display && (
-        <div className="z-40 fixed top-0 left-0 w-screen h-screen bg-gray-900 bg-opacity-80 flex flex-col items-center justify-center">
-          <div className="w-full h-full flex flex-row items-center justify-center p-4">
-            <button>
-              <ArrowLeftIcon
-                className="w-8 h-8 fixed left-2 md:left-10 bg-accent text-accent-content rounded-full p-2"
-                onClick={() => {
-                  props.fullScreenImageIndex === 0
-                    ? props.setFullScreenImageIndex(props.data.length - 1)
-                    : props.setFullScreenImageIndex(props.fullScreenImageIndex - 1);
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${title} image viewer`}
+      onClick={closeModal}
+      className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
+    >
+      <button
+        type="button"
+        aria-label="Close image viewer"
+        onClick={(e) => {
+          e.stopPropagation();
+          closeModal();
+        }}
+        className="fixed top-4 right-4 md:top-6 md:right-6 z-10 h-11 w-11 rounded-full bg-base-100/20 hover:bg-base-100/40 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all"
+      >
+        <XMarkIcon className="w-5 h-5" />
+      </button>
 
-                  setFullScreenImageLoading(true);
-                }}
-              />
-            </button>
-            <div className={fullScreenImageLoading ? "block" : "hidden"}>
-              <div className="relative w-full h-full">
-                <div className="w-full h-full flex flex-row items-center justify-center">
-                  <div role="status">
-                    <svg
-                      aria-hidden="true"
-                      className="mr-2 w-8 h-8 animate-spin fill-primary text-base-content"
-                      viewBox="0 0 100 101"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                        fill="currentColor"
-                      />
-                      <path
-                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                        fill="currentFill"
-                      />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <img
-              src={`https://image.tmdb.org/t/p/original/${props.data[props.fullScreenImageIndex].file_path}`}
-              alt={props.title}
-              onLoad={() => setFullScreenImageLoading(false)}
-              className={
-                (fullScreenImageLoading ? "hidden" : "block") +
-                " w-full h-full object-contain"
-              }
-            />
-            <button>
-              <ArrowRightIcon
-                className="w-8 h-8 fixed right-2 md:right-10 bg-accent text-accent-content rounded-full p-2"
-                onClick={() => {
-                  props.fullScreenImageIndex === props.data.length - 1
-                    ? props.setFullScreenImageIndex(0)
-                    : props.setFullScreenImageIndex(props.fullScreenImageIndex + 1);
-
-                  setFullScreenImageLoading(true);
-                }}
-              />
-            </button>
-            <button
-              className="fixed top-10 right-10 bg-gray-900 bg-opacity-80 text-gray-100 rounded-full p-2"
-              onClick={() => {
-                props.setDisplay(false);
-                document.body.classList.remove("overflow-hidden");
-              }}
-            >
-              <XMarkIcon className="w-6 h-6" />
-            </button>
-          </div>
-          <p className="fixed bottom-10 bg-primary text-primary-content px-2 py-1 rounded-md">
-            {props.fullScreenImageIndex + 1} of {props.data.length}
-          </p>
-        </div>
+      {data.length > 1 && (
+        <button
+          type="button"
+          aria-label="Previous image"
+          onClick={(e) => {
+            e.stopPropagation();
+            showPrev();
+          }}
+          className="fixed left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-base-100/20 hover:bg-base-100/40 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all"
+        >
+          <ChevronLeftIcon className="w-5 h-5" />
+        </button>
       )}
-    </>
+
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-6xl h-[80vh] flex items-center justify-center"
+      >
+        {status === "loading" && (
+          <div className="skeleton-shimmer w-full max-w-3xl h-2/3 rounded-2xl opacity-40" />
+        )}
+        {status === "error" ? (
+          <div className="rounded-2xl bg-base-100/10 border border-white/20 px-6 py-4 text-white text-sm">
+            Could not load this image.
+          </div>
+        ) : (
+          imageUrl && (
+            <img
+              src={imageUrl}
+              alt={`${title} ${fullScreenImageIndex + 1}`}
+              onLoad={() => setStatus("loaded")}
+              onError={() => setStatus("error")}
+              className={`max-w-full max-h-full object-contain rounded-xl shadow-2xl transition-opacity duration-300 ${
+                status === "loading" ? "opacity-0 absolute" : "opacity-100"
+              }`}
+            />
+          )
+        )}
+      </div>
+
+      {data.length > 1 && (
+        <button
+          type="button"
+          aria-label="Next image"
+          onClick={(e) => {
+            e.stopPropagation();
+            showNext();
+          }}
+          className="fixed right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-base-100/20 hover:bg-base-100/40 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all"
+        >
+          <ChevronRightIcon className="w-5 h-5" />
+        </button>
+      )}
+
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-black/60 border border-white/20 backdrop-blur-md px-4 py-1.5 text-xs font-semibold text-white tabular-nums">
+        {fullScreenImageIndex + 1} / {data.length}
+      </div>
+    </div>
   );
 }
