@@ -11,11 +11,15 @@ import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import MediaRow from "../components/MediaRow";
 import ErrorState from "../components/ErrorState";
 import FullScreenImagePopup from "../components/FullScreenImagePopup";
+import AccountActionsBar from "../components/AccountActionsBar";
 import {
   CastSection,
   DetailsSkeleton,
   GallerySection,
+  ProductionFactsSection,
+  ReviewsSection,
   VideosSection,
+  WatchProvidersSection,
 } from "../components/DetailsSections";
 import { tmdbImageUrl } from "../utils/image";
 import {
@@ -31,6 +35,8 @@ import {
   getMovieExternalIds,
   getMovieVideos,
   getMovieImages,
+  getMovieWatchProviders,
+  getMovieReviews,
 } from "../api/movies";
 
 export default function MovieDetails() {
@@ -46,6 +52,8 @@ export default function MovieDetails() {
   const [videos, setVideos] = useState([]);
   const [images, setImages] = useState([]);
   const [posters, setPosters] = useState([]);
+  const [providers, setProviders] = useState({});
+  const [reviews, setReviews] = useState([]);
 
   const [showFullOverview, setShowFullOverview] = useState(false);
   const [fullScreenImage, setFullScreenImage] = useState(false);
@@ -69,6 +77,8 @@ export default function MovieDetails() {
           externalIdsRes,
           videosRes,
           imagesRes,
+          providersRes,
+          reviewsRes,
         ] = await Promise.allSettled([
           getMovie(id),
           getMovieCredits(id),
@@ -76,6 +86,8 @@ export default function MovieDetails() {
           getMovieExternalIds(id),
           getMovieVideos(id),
           getMovieImages(id),
+          getMovieWatchProviders(id),
+          getMovieReviews(id),
         ]);
 
         if (ignore) return;
@@ -113,6 +125,16 @@ export default function MovieDetails() {
           setImages([]);
           setPosters([]);
         }
+        setProviders(
+          providersRes.status === "fulfilled"
+            ? providersRes.value?.results || {}
+            : {}
+        );
+        setReviews(
+          reviewsRes.status === "fulfilled"
+            ? reviewsRes.value?.results || []
+            : []
+        );
         setLoading(false);
       } catch (err) {
         if (ignore) return;
@@ -302,6 +324,8 @@ export default function MovieDetails() {
                   )}
                 </div>
 
+                <AccountActionsBar mediaType="movie" mediaId={movie.id} />
+
                 {overview && (
                   <div className="pt-2 max-w-2xl">
                     <h2 className="text-xs font-bold uppercase tracking-widest text-base-content/50 mb-1.5">
@@ -326,6 +350,12 @@ export default function MovieDetails() {
           </div>
         </section>
 
+        <WatchProvidersSection providers={providers} />
+        <ProductionFactsSection
+          budget={movie.budget}
+          revenue={movie.revenue}
+          companies={movie.production_companies || []}
+        />
         <VideosSection videos={videos} />
         <GallerySection
           title="Backdrops"
@@ -342,6 +372,7 @@ export default function MovieDetails() {
           onSelect={(index) => openViewer("poster", index)}
         />
         <CastSection cast={cast} />
+        <ReviewsSection reviews={reviews} />
 
         <div className="pt-4">
           <MediaRow title="Similar Movies" items={similar} mediaType="movie" />

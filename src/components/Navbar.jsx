@@ -15,6 +15,11 @@ const NAVIGATION = [
     match: (pathname) => pathname.startsWith("/movie/popular"),
   },
   {
+    name: "Top Rated",
+    path: "/movie/top_rated/1",
+    match: (pathname) => pathname.startsWith("/movie/top_rated"),
+  },
+  {
     name: "Upcoming",
     path: "/movie/upcoming/1",
     match: (pathname) => pathname.startsWith("/movie/upcoming"),

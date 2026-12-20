@@ -33,6 +33,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/movie/top_rated/1" className="hover:text-primary transition-colors">
+                  Top Rated Movies
+                </Link>
+              </li>
+              <li>
                 <Link to="/movie/upcoming/1" className="hover:text-primary transition-colors">
                   Upcoming Movies
                 </Link>
@@ -43,8 +48,18 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/tv/top_rated/1" className="hover:text-primary transition-colors">
+                  Top Rated TV Shows
+                </Link>
+              </li>
+              <li>
                 <Link to="/tv/on_air/1" className="hover:text-primary transition-colors">
                   On Air TV Shows
+                </Link>
+              </li>
+              <li>
+                <Link to="/account" className="hover:text-primary transition-colors">
+                  My Lists
                 </Link>
               </li>
             </ul>

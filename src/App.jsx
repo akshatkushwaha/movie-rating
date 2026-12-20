@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { ChevronUpIcon } from "@heroicons/react/24/outline";
 
 import GenreDBContext, { EMPTY_GENRES } from "./context/GenreDBContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 
-import { getSessionId } from "./api/auth";
 import { getMoviesGenres } from "./api/movies";
 import { getTvGenres } from "./api/tv";
 
@@ -20,11 +20,10 @@ import PageNotFound from "./pages/PageNotFound";
 import GenreGrid from "./pages/GenreGrid";
 import TvShowTrend from "./pages/TvShowTrend";
 import SearchPage from "./pages/SearchPage";
+import AccountPage from "./pages/AccountPage";
 
-export default function App() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const [errorMessage, setErrorMessage] = useState("");
+function AppContent() {
+  const { authError, clearAuthError } = useAuth();
   const [genres, setGenres] = useState(EMPTY_GENRES);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -37,43 +36,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const requestToken = searchParams.get("request_token");
-    const approved = searchParams.get("approved");
-    const denied = searchParams.get("denied");
-
-    if (denied === "true") {
-      navigate(window.location.pathname, { replace: true });
-      return;
-    }
-
-    if (requestToken && approved === "true") {
-      createSession(requestToken);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
-
-  useEffect(() => {
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 360);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  const createSession = async (requestToken) => {
-    try {
-      const data = await getSessionId(requestToken);
-      if (data?.success && data?.session_id) {
-        localStorage.setItem("session_id", data.session_id);
-        window.location.replace(window.location.pathname);
-      } else {
-        setErrorMessage("Could not complete sign in with TMDB.");
-      }
-    } catch (err) {
-      console.error("Failed to create session:", err);
-      setErrorMessage("Could not complete sign in with TMDB.");
-    }
-  };
 
   const fetchGenresDB = async () => {
     try {
@@ -104,12 +72,12 @@ export default function App() {
     }
   };
 
-  if (errorMessage) {
+  if (authError) {
     return (
       <ErrorState
         title="Authentication Error"
-        message={errorMessage}
-        onRetry={() => setErrorMessage("")}
+        message={authError}
+        onRetry={clearAuthError}
       />
     );
   }
@@ -131,6 +99,10 @@ export default function App() {
                 element={<MovieTrend category="upcoming" />}
               />
               <Route
+                path="top_rated/:page"
+                element={<MovieTrend category="top_rated" />}
+              />
+              <Route
                 path="genre/:id/:page"
                 element={<GenreGrid mediaType="movie" />}
               />
@@ -146,12 +118,17 @@ export default function App() {
                 element={<TvShowTrend category="on_air" />}
               />
               <Route
+                path="top_rated/:page"
+                element={<TvShowTrend category="top_rated" />}
+              />
+              <Route
                 path="genre/:id/:page"
                 element={<GenreGrid mediaType="tv" />}
               />
               <Route path=":id" element={<TvDetails />} />
             </Route>
             <Route path="search/:page" element={<SearchPage />} />
+            <Route path="account" element={<AccountPage />} />
             <Route path="/person/:id" element={<Person />} />
             <Route path="*" element={<PageNotFound />} />
           </Routes>
@@ -173,5 +150,13 @@ export default function App() {
         <Footer />
       </div>
     </GenreDBContext.Provider>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
