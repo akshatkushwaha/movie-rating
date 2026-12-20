@@ -1,47 +1,177 @@
-import React, {useEffect, useState} from "react";
-import {Link } from 'react-router-dom';
+import React, { useEffect, useState, useCallback } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+
+import { getMovieUsingQuery } from "../api/movies";
+import Grid from "../components/Grid";
+import Spinner from "../components/Spinner";
+import ErrorState from "../components/ErrorState";
+import Pagination from "../components/Pagination";
 
 export default function SearchPage() {
-    const [loading, setLoading] = useState(true);
-    const [searching, setSearching] = useState(true);
-    const [movie, setMovie] = useState({});
-    const [tv, setTv] = useState({});
-    const [page, setPage] = useState(window.location.pathname.split("/")[2] || 1);
+  const navigate = useNavigate();
+  const { page } = useParams();
+  const [searchParams] = useSearchParams();
 
-    useEffect(() => {
+  const query = (searchParams.get("search") || "").trim();
+  const parsedPage = parseInt(page, 10);
+  const currentPage = Number.isNaN(parsedPage) || parsedPage < 1 ? 1 : parsedPage;
 
-    }, [page]);
+  const [results, setResults] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalResults, setTotalResults] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
 
-    if (loading) {
-        return (
-            <div className="w-full h-screen flex flex-row items-center justify-center bg-base-300">
-                <div role="status">
-                    <svg
-                        aria-hidden="true"
-                        className="mr-2 w-8 h-8 animate-spin fill-primary text-base-content"
-                        viewBox="0 0 100 101"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path
-                            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                            fill="currentColor"
-                        />
-                        <path
-                            d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                            fill="currentFill"
-                        />
-                    </svg>
-                </div>
-                <h1 className="text-2xl font-bold text-center text-base-content p-4">
-                    Loading...
-                </h1>
-            </div>
-        );
-    } else {
-        return (
-            <>
-            </>
-        )
+  useEffect(() => {
+    document.title = query
+      ? `Search | ${query} | Page ${currentPage}`
+      : "Search | MovieDB";
+  }, [query, currentPage]);
+
+  useEffect(() => {
+    if (!query) {
+      setResults([]);
+      setTotalPages(0);
+      setTotalResults(0);
+      setLoading(false);
+      setError(null);
+      return;
     }
+
+    const controller = new AbortController();
+    let ignore = false;
+    setLoading(true);
+    setError(null);
+
+    getMovieUsingQuery(query, currentPage, controller.signal)
+      .then((res) => {
+        if (ignore) return;
+        setResults(res.data.results || []);
+        setTotalPages(res.data.total_pages || 0);
+        setTotalResults(res.data.total_results || 0);
+        setLoading(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch((err) => {
+        if (ignore || err.name === "CanceledError" || err.code === "ERR_CANCELED") {
+          return;
+        }
+        console.error("Failed to fetch search results:", err);
+        setError("Failed to load search results.");
+        setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+      controller.abort();
+    };
+  }, [query, currentPage, retryCount]);
+
+  const handlePageChange = useCallback(
+    (nextPage) => {
+      navigate(`/search/${nextPage}?search=${encodeURIComponent(query)}`);
+    },
+    [navigate, query]
+  );
+
+  if (!query) {
+    return (
+      <div className="min-h-screen w-full flex flex-col items-center justify-center bg-base-300 text-base-content px-4 text-center">
+        <h1 className="text-3xl font-bold mb-2">Search Movies, TV Shows & People</h1>
+        <p className="opacity-80">Enter a query in the search bar above to get started.</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return <Spinner />;
+  }
+
+  if (error) {
+    return (
+      <ErrorState
+        message={error}
+        onRetry={() => setRetryCount((count) => count + 1)}
+      />
+    );
+  }
+
+  const movies = results.filter((item) => item.media_type === "movie");
+  const tvShows = results.filter((item) => item.media_type === "tv");
+  const people = results.filter((item) => item.media_type === "person");
+  const hasAnyResults = movies.length > 0 || tvShows.length > 0 || people.length > 0;
+
+  return (
+    <div className="flex flex-col items-center justify-center bg-base-300 text-base-content min-h-screen">
+      <div className="container flex flex-col items-center px-2 md:px-4">
+        <h1 className="text-3xl md:text-4xl font-bold text-center p-4">
+          Results for &ldquo;{query}&rdquo;
+        </h1>
+        {hasAnyResults ? (
+          <div className="flex flex-col w-full gap-8">
+            <div className="flex flex-row flex-wrap justify-between w-full px-4 md:px-20">
+              <p className="text-sm md:text-base md:font-bold text-center">
+                Page {currentPage} of {Math.min(totalPages, 500)} Pages
+              </p>
+              <p className="text-sm md:text-base md:font-bold text-center">
+                Total Results: {totalResults}
+              </p>
+            </div>
+
+            {people.length > 0 && (
+              <section className="w-full">
+                <h2 className="text-2xl font-bold px-2 md:px-0 mb-4">People</h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 px-2 md:px-0">
+                  {people.map((person) => (
+                    <Link
+                      key={person.id}
+                      to={`/person/${person.id}`}
+                      className="rounded overflow-hidden bg-base-100 transition hover:scale-105"
+                    >
+                      <img
+                        src={
+                          person.profile_path
+                            ? `https://image.tmdb.org/t/p/w300${person.profile_path}`
+                            : "https://via.placeholder.com/300x450?text=" +
+                              encodeURIComponent(person.name || "Person")
+                        }
+                        alt={person.name}
+                        loading="lazy"
+                        className="w-full aspect-[2/3] object-cover"
+                      />
+                      <div className="p-2">
+                        <p className="font-bold text-sm line-clamp-1">{person.name}</p>
+                        {person.known_for_department && (
+                          <p className="text-xs opacity-75">{person.known_for_department}</p>
+                        )}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(movies.length > 0 || tvShows.length > 0) && (
+              <section className="w-full">
+                <h2 className="text-2xl font-bold px-2 md:px-0 mb-4">
+                  Movies & TV Shows
+                </h2>
+                <Grid movies={movies} tvShows={tvShows} />
+              </section>
+            )}
+          </div>
+        ) : (
+          <div className="py-24 flex flex-col justify-center">
+            <h2 className="text-2xl font-bold">No results found</h2>
+          </div>
+        )}
+      </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
+    </div>
+  );
 }
