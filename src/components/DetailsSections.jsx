@@ -1,9 +1,16 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { PlayIcon } from "@heroicons/react/24/solid";
+import {
+  ArrowTopRightOnSquareIcon,
+  BanknotesIcon,
+  BuildingOffice2Icon,
+  ChatBubbleLeftRightIcon,
+} from "@heroicons/react/24/outline";
+import { PlayIcon, StarIcon } from "@heroicons/react/24/solid";
 
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import { tmdbImageUrl } from "../utils/image";
+import { formatCurrency, formatFullDate } from "../utils/format";
 
 export function SectionHeading({ title, count }) {
   return (
@@ -161,6 +168,247 @@ export function CastSection({ cast = [] }) {
               </p>
             </div>
           </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function getDefaultRegion(regions) {
+  if (regions.length === 0) return "";
+  const locale = typeof navigator !== "undefined" ? navigator.language : "";
+  const detected = locale.split("-")[1]?.toUpperCase();
+  if (detected && regions.includes(detected)) return detected;
+  if (regions.includes("US")) return "US";
+  return regions[0];
+}
+
+export function WatchProvidersSection({ providers = {} }) {
+  const regions = useMemo(() => Object.keys(providers).sort(), [providers]);
+  const [selectedRegion, setSelectedRegion] = useState("");
+
+  if (regions.length === 0) return null;
+
+  const activeRegion =
+    selectedRegion && providers[selectedRegion]
+      ? selectedRegion
+      : getDefaultRegion(regions);
+  const regionData = providers[activeRegion] || {};
+
+  const groups = [
+    { label: "Stream", items: regionData.flatrate || [] },
+    { label: "Free / Ads", items: regionData.free || regionData.ads || [] },
+    { label: "Rent", items: regionData.rent || [] },
+    { label: "Buy", items: regionData.buy || [] },
+  ].filter((group) => group.items.length > 0);
+
+  if (groups.length === 0) return null;
+
+  return (
+    <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <SectionHeading title="Where to Watch" />
+        <div className="flex items-center gap-2 -mt-4">
+          <label
+            htmlFor="watch-region"
+            className="text-xs font-medium text-base-content/60"
+          >
+            Region
+          </label>
+          <select
+            id="watch-region"
+            value={activeRegion}
+            onChange={(e) => setSelectedRegion(e.target.value)}
+            className="rounded-xl bg-base-100 border border-base-content/20 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-primary"
+          >
+            {regions.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="ui-surface p-5 space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {groups.map((group) => (
+            <div key={group.label} className="space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-base-content/50">
+                {group.label}
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {group.items.map((provider) => (
+                  <div
+                    key={provider.provider_id}
+                    title={provider.provider_name}
+                    className="flex items-center gap-2 rounded-xl bg-base-200/70 border border-base-content/10 pr-3 overflow-hidden"
+                  >
+                    <img
+                      src={tmdbImageUrl(provider.logo_path, "w92")}
+                      alt={provider.provider_name}
+                      loading="lazy"
+                      className="h-9 w-9 object-cover bg-base-300 shrink-0"
+                    />
+                    <span className="text-xs font-semibold whitespace-nowrap">
+                      {provider.provider_name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-3 border-t border-base-content/10 flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/50">
+          <span>Streaming availability data provided by JustWatch via TMDB.</span>
+          {regionData.link && (
+            <a
+              href={regionData.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"
+            >
+              View on TMDB
+              <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ProductionFactsSection({ budget, revenue, companies = [] }) {
+  const formattedBudget = formatCurrency(budget);
+  const formattedRevenue = formatCurrency(revenue);
+  const hasFacts = formattedBudget || formattedRevenue || companies.length > 0;
+
+  if (!hasFacts) return null;
+
+  return (
+    <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+      <SectionHeading title="Box Office & Production" />
+      <div className="ui-surface p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {(formattedBudget || formattedRevenue) && (
+          <div className="flex flex-wrap gap-6">
+            {formattedBudget && (
+              <div className="flex items-center gap-3">
+                <span className="h-10 w-10 rounded-xl bg-base-200 border border-base-content/10 flex items-center justify-center text-primary">
+                  <BanknotesIcon className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/50">
+                    Budget
+                  </p>
+                  <p className="text-lg font-bold tabular-nums">
+                    {formattedBudget}
+                  </p>
+                </div>
+              </div>
+            )}
+            {formattedRevenue && (
+              <div className="flex items-center gap-3">
+                <span className="h-10 w-10 rounded-xl bg-base-200 border border-base-content/10 flex items-center justify-center text-success">
+                  <BanknotesIcon className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-base-content/50">
+                    Revenue
+                  </p>
+                  <p className="text-lg font-bold tabular-nums">
+                    {formattedRevenue}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {companies.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {companies.slice(0, 6).map((company) => (
+              <span
+                key={company.id}
+                className="inline-flex items-center gap-1.5 rounded-full bg-base-200/80 border border-base-content/10 px-3 py-1.5 text-xs font-medium text-base-content/80"
+              >
+                <BuildingOffice2Icon className="h-3.5 w-3.5 text-base-content/50" />
+                {company.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ReviewCard({ review }) {
+  const [expanded, setExpanded] = useState(false);
+  const content = review.content || "";
+  const isLong = content.length > 360;
+  const rating = review.author_details?.rating;
+  const authorName = review.author || "Anonymous";
+  const initial = authorName.charAt(0).toUpperCase();
+
+  return (
+    <article className="ui-surface p-5 space-y-3 flex flex-col">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="h-10 w-10 rounded-full bg-primary/20 text-primary font-bold text-sm flex items-center justify-center shrink-0">
+            {initial}
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold truncate">{authorName}</p>
+            {review.created_at && (
+              <p className="text-xs text-base-content/50 tabular-nums">
+                {formatFullDate(review.created_at)}
+              </p>
+            )}
+          </div>
+        </div>
+        {typeof rating === "number" && rating > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-base-200 border border-base-content/10 px-2.5 py-1 text-xs font-bold tabular-nums shrink-0">
+            <StarIcon className="h-3.5 w-3.5 text-warning" />
+            {rating}/10
+          </span>
+        )}
+      </div>
+
+      <p className="text-sm text-base-content/80 leading-relaxed whitespace-pre-line">
+        {expanded || !isLong ? content : content.slice(0, 360) + "..."}
+      </p>
+
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="text-xs font-semibold text-primary hover:underline self-start"
+        >
+          {expanded ? "Show less" : "Read full review"}
+        </button>
+      )}
+    </article>
+  );
+}
+
+export function ReviewsSection({ reviews = [] }) {
+  if (reviews.length === 0) return null;
+
+  return (
+    <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
+      <div className="flex items-center gap-2 mb-4">
+        <ChatBubbleLeftRightIcon className="h-5 w-5 text-primary shrink-0" />
+        <h2 className="text-lg md:text-2xl font-bold tracking-tight">
+          Reviews{" "}
+          <span className="text-xs font-semibold text-base-content/50 tabular-nums">
+            ({reviews.length})
+          </span>
+        </h2>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {reviews.slice(0, 4).map((review) => (
+          <ReviewCard key={review.id} review={review} />
         ))}
       </div>
     </section>

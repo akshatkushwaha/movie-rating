@@ -13,10 +13,13 @@ import {
   getTvVideos,
   getTvImages,
   getSimilarTv,
+  getTvWatchProviders,
+  getTvReviews,
 } from "../api/tv";
 
 import FullScreenImagePopup from "../components/FullScreenImagePopup";
 import VotingsHeatMapView from "../components/VotingsHeatMap";
+import AccountActionsBar from "../components/AccountActionsBar";
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import MediaRow from "../components/MediaRow";
 import ErrorState from "../components/ErrorState";
@@ -24,8 +27,10 @@ import {
   CastSection,
   DetailsSkeleton,
   GallerySection,
+  ReviewsSection,
   SectionHeading,
   VideosSection,
+  WatchProvidersSection,
 } from "../components/DetailsSections";
 import { tmdbImageUrl } from "../utils/image";
 import { formatRating, getRatingToneClass } from "../utils/format";
@@ -42,6 +47,8 @@ export default function TvDetails() {
   const [tvImages, setTvImages] = useState([]);
   const [tvPoster, setTvPoster] = useState([]);
   const [similarTv, setSimilarTv] = useState([]);
+  const [providers, setProviders] = useState({});
+  const [reviews, setReviews] = useState([]);
 
   const [fullScreenImage, setFullScreenImage] = useState(false);
   const [fullScreenImageIndex, setFullScreenImageIndex] = useState(0);
@@ -58,14 +65,23 @@ export default function TvDetails() {
 
     const fetchAll = async () => {
       try {
-        const [detailsRes, creditsRes, videosRes, imagesRes, similarRes] =
-          await Promise.allSettled([
-            getTvDetails(id),
-            getTvCredits(id),
-            getTvVideos(id),
-            getTvImages(id),
-            getSimilarTv(id),
-          ]);
+        const [
+          detailsRes,
+          creditsRes,
+          videosRes,
+          imagesRes,
+          similarRes,
+          providersRes,
+          reviewsRes,
+        ] = await Promise.allSettled([
+          getTvDetails(id),
+          getTvCredits(id),
+          getTvVideos(id),
+          getTvImages(id),
+          getSimilarTv(id),
+          getTvWatchProviders(id),
+          getTvReviews(id),
+        ]);
 
         if (ignore) return;
 
@@ -93,6 +109,16 @@ export default function TvDetails() {
         setSimilarTv(
           similarRes.status === "fulfilled"
             ? similarRes.value?.results || []
+            : []
+        );
+        setProviders(
+          providersRes.status === "fulfilled"
+            ? providersRes.value?.results || {}
+            : {}
+        );
+        setReviews(
+          reviewsRes.status === "fulfilled"
+            ? reviewsRes.value?.results || []
             : []
         );
         setLoading(false);
@@ -281,6 +307,8 @@ export default function TvDetails() {
                   )}
                 </div>
 
+                <AccountActionsBar mediaType="tv" mediaId={tv.id} />
+
                 {tv.overview && (
                   <div className="pt-2 max-w-2xl">
                     <h2 className="text-xs font-bold uppercase tracking-widest text-base-content/50 mb-1.5">
@@ -295,6 +323,8 @@ export default function TvDetails() {
             </div>
           </div>
         </section>
+
+        <WatchProvidersSection providers={providers} />
 
         {tv.seasons?.length > 0 && (
           <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
@@ -344,6 +374,7 @@ export default function TvDetails() {
           onSelect={(index) => openViewer("poster", index)}
         />
         <CastSection cast={tvCredits?.cast} />
+        <ReviewsSection reviews={reviews} />
 
         <div className="pt-4">
           <MediaRow title="Similar TV Shows" items={similarTv} mediaType="tv" />

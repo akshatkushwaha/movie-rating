@@ -459,7 +459,7 @@ export default function Home() {
         mediaType="movie"
         loading={loading}
         ranked
-        seeAllTo="/movie/popular/1"
+        seeAllTo="/movie/top_rated/1"
       />
 
       {/* Popular Movies */}

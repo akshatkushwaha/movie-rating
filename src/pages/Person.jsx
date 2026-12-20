@@ -128,9 +128,29 @@ export default function Person() {
       : biography.slice(0, 600) + "...";
 
   const genderLabel = GENDER_LABELS[person.gender];
-  const knownFor = (combinedCredits.cast || []).filter(
+  const actingCredits = (combinedCredits.cast || []).filter(
     (content) => content.media_type === "movie" || content.media_type === "tv"
   );
+
+  const crewMap = new Map();
+  (combinedCredits.crew || []).forEach((item) => {
+    if (item.media_type !== "movie" && item.media_type !== "tv") return;
+    const key = `${item.media_type}-${item.id}`;
+    if (!crewMap.has(key)) {
+      crewMap.set(key, { ...item, _jobs: item.job ? [item.job] : [] });
+    } else if (item.job) {
+      const existing = crewMap.get(key);
+      if (!existing._jobs.includes(item.job)) {
+        existing._jobs.push(item.job);
+      }
+    }
+  });
+  const crewCredits = Array.from(crewMap.values())
+    .map((item) => ({
+      ...item,
+      subtitle: item._jobs.join(", "),
+    }))
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 
   const socialLinks = [
     externalIds?.imdb_id && {
@@ -243,8 +263,11 @@ export default function Person() {
         </div>
       </section>
 
-      {knownFor.length > 0 && (
-        <MediaRow title="Known For" items={knownFor} showMediaType />
+      {actingCredits.length > 0 && (
+        <MediaRow title="Known For (Acting)" items={actingCredits} showMediaType />
+      )}
+      {crewCredits.length > 0 && (
+        <MediaRow title="Crew Credits" items={crewCredits} showMediaType />
       )}
     </main>
   );
