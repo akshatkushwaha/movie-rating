@@ -1,8 +1,8 @@
-import React, { useContext } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
 import { StarIcon } from "@heroicons/react/24/solid";
 
-import GenreDBContext from "../Context/GenreDBContext";
+import { useGenres } from "../context/GenreDBContext";
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import { tmdbImageUrl } from "../utils/image";
 import {
@@ -25,7 +25,7 @@ export default function Card({
   priority = false,
   showMediaType = false,
 }) {
-  const genreDB = useContext(GenreDBContext);
+  const { byId } = useGenres();
   const type = mediaType || media_type || (title ? "movie" : "tv");
   const displayTitle = title || name || "Untitled";
   const detailPath = `/${type}/${id}`;
@@ -36,7 +36,7 @@ export default function Card({
   const visibleGenres = (genre_ids || [])
     .map((genreId) => ({
       id: genreId,
-      name: genreDB?.find((genre) => genre.id === genreId)?.name,
+      name: byId[genreId],
     }))
     .filter((genre) => Boolean(genre.name))
     .slice(0, 2);

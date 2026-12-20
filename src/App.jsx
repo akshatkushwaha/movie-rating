@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronUpIcon } from "@heroicons/react/24/outline";
 
-import GenreDBContext from "./Context/GenreDBContext";
+import GenreDBContext, { EMPTY_GENRES } from "./context/GenreDBContext";
 
 import { getSessionId } from "./api/auth";
 import { getMoviesGenres } from "./api/movies";
@@ -25,10 +25,14 @@ export default function App() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState("");
-  const [genreDB, setGenreDB] = useState([]);
+  const [genres, setGenres] = useState(EMPTY_GENRES);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
     fetchGenresDB();
   }, []);
 
@@ -58,9 +62,9 @@ export default function App() {
 
   const createSession = async (requestToken) => {
     try {
-      const response = await getSessionId(requestToken);
-      if (response.data?.success && response.data?.session_id) {
-        localStorage.setItem("session_id", response.data.session_id);
+      const data = await getSessionId(requestToken);
+      if (data?.success && data?.session_id) {
+        localStorage.setItem("session_id", data.session_id);
         window.location.replace(window.location.pathname);
       } else {
         setErrorMessage("Could not complete sign in with TMDB.");
@@ -73,20 +77,28 @@ export default function App() {
 
   const fetchGenresDB = async () => {
     try {
-      const [movieGenreDB, tvGenreDB] = await Promise.all([
+      const [movieData, tvData] = await Promise.all([
         getMoviesGenres(),
         getTvGenres(),
       ]);
+      const movie = movieData?.genres || [];
+      const tv = tvData?.genres || [];
       const genreMap = new Map();
-      [
-        ...(movieGenreDB.data.genres || []),
-        ...(tvGenreDB.data.genres || []),
-      ].forEach((genre) => {
+      const byId = {};
+
+      [...movie, ...tv].forEach((genre) => {
         if (!genreMap.has(genre.id)) {
           genreMap.set(genre.id, genre);
+          byId[genre.id] = genre.name;
         }
       });
-      setGenreDB(Array.from(genreMap.values()));
+
+      setGenres({
+        all: Array.from(genreMap.values()),
+        movie,
+        tv,
+        byId,
+      });
     } catch (err) {
       console.error("Failed to fetch genres:", err);
     }
@@ -103,7 +115,7 @@ export default function App() {
   }
 
   return (
-    <GenreDBContext.Provider value={genreDB}>
+    <GenreDBContext.Provider value={genres}>
       <div id="top" className="min-h-screen flex flex-col bg-base-300">
         <Navbar />
         <div className="flex-1">
