@@ -3,9 +3,10 @@ import { Link, useParams } from "react-router-dom";
 import { PlayCircleIcon } from "@heroicons/react/24/outline";
 
 import MovieCard from "../components/Card";
-import Spinner from "../components/Spinner";
+import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import ErrorState from "../components/ErrorState";
 import FullScreenImagePopup from "../components/FullScreenImagePopup";
+import { tmdbImageUrl } from "../utils/image";
 
 import {
   getMovie,
@@ -122,7 +123,26 @@ export default function MovieDetails() {
   }, [id, retryCount]);
 
   if (loading) {
-    return <Spinner />;
+    return (
+      <div className="w-full min-h-screen bg-base-300">
+        <div className="flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl gap-6">
+          <div className="w-60 md:w-1/4 px-4 md:px-0">
+            <div className="skeleton-shimmer w-full aspect-[2/3] rounded-lg" />
+          </div>
+          <div className="w-full mx-4 md:mx-0 md:w-2/3 space-y-4">
+            <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded" />
+            <div className="skeleton-shimmer h-5 w-1/3 rounded" />
+            <div className="flex gap-2">
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+              <div className="skeleton-shimmer h-7 w-20 rounded-full" />
+            </div>
+            <div className="skeleton-shimmer h-4 w-full rounded mt-6" />
+            <div className="skeleton-shimmer h-4 w-11/12 rounded" />
+            <div className="skeleton-shimmer h-4 w-4/5 rounded" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
@@ -154,15 +174,16 @@ export default function MovieDetails() {
 
       <div className="w-full bg-base-300">
         <div className="flex flex-row flex-wrap container mx-auto md:px-8 py-5 md:py-20 justify-around bg-gray-900 rounded-xl">
-          <div className="px-10 md:w-1/4 overflow-hidden rounded-lg md:mx-5">
-            <img
-              src={
-                movie.poster_path
-                  ? "https://image.tmdb.org/t/p/w500" + movie.poster_path
-                  : "https://via.placeholder.com/500x750?text=" +
-                    encodeURIComponent(movie.title || "Movie")
-              }
+          <div className="px-10 w-full max-w-xs md:max-w-none md:px-0 md:w-1/4 overflow-hidden rounded-lg md:mx-5">
+            <ImageWithSkeleton
+              src={tmdbImageUrl(movie.poster_path, "w500")}
               alt={movie.title}
+              aspectClass="aspect-[2/3]"
+              loading="eager"
+              fallbackText={movie.title || "Movie"}
+              placeholderWidth={500}
+              placeholderHeight={750}
+              className="rounded-lg"
             />
           </div>
           <div className="mt-4 md:mt-0 mx-4 md:mx-0 md:w-2/3 text-gray-100">
@@ -248,14 +269,17 @@ export default function MovieDetails() {
                   rel="noopener noreferrer"
                 >
                   <div className="flex flex-col items-start mx-2 md:mx-3">
-                    <div className="movie-details_videos w-32 overflow-hidden rounded-lg">
-                      <img
-                        src={`https://img.youtube.com/vi/${video.key}/0.jpg`}
+                    <div className="movie-details_videos w-48 overflow-hidden rounded-lg">
+                      <ImageWithSkeleton
+                        src={`https://img.youtube.com/vi/${video.key}/hqdefault.jpg`}
                         alt={video.name}
-                        loading="lazy"
+                        aspectClass="aspect-video"
+                        fallbackText={video.name || "Video"}
+                        placeholderWidth={480}
+                        placeholderHeight={270}
                       />
                     </div>
-                    <span className="text-base font-bold line-clamp-2 w-32">
+                    <span className="text-base font-bold line-clamp-2 w-48">
                       {video.name}
                     </span>
                   </div>
@@ -269,7 +293,7 @@ export default function MovieDetails() {
             <h2 className="text-3xl font-bold p-4 md:p-10">Images</h2>
             <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
               {images.map((image, index) => (
-                <div key={image.file_path || index} className="mx-2 md:mx-3">
+                <div key={image.file_path || index} className="mx-2 md:mx-3 shrink-0">
                   <div
                     className="movie-details_images w-72 overflow-hidden rounded-lg cursor-pointer"
                     onClick={() => {
@@ -279,10 +303,13 @@ export default function MovieDetails() {
                       document.body.classList.add("overflow-hidden");
                     }}
                   >
-                    <img
-                      src={"https://image.tmdb.org/t/p/w300" + image.file_path}
+                    <ImageWithSkeleton
+                      src={tmdbImageUrl(image.file_path, "w500")}
                       alt={movie.title}
-                      loading="lazy"
+                      aspectClass="aspect-video"
+                      fallbackText={movie.title || "Backdrop"}
+                      placeholderWidth={500}
+                      placeholderHeight={281}
                     />
                   </div>
                 </div>
@@ -295,9 +322,9 @@ export default function MovieDetails() {
             <h2 className="text-3xl font-bold p-4 md:p-10">Posters</h2>
             <div className="_scroll flex flex-row flex-nowrap overflow-x-auto">
               {posters.map((poster, index) => (
-                <div key={poster.file_path || index} className="mx-2 md:mx-3">
+                <div key={poster.file_path || index} className="mx-2 md:mx-3 shrink-0">
                   <div
-                    className="movie-details_poster w-72 overflow-hidden rounded-lg cursor-pointer"
+                    className="movie-details_poster w-52 md:w-60 overflow-hidden rounded-lg cursor-pointer"
                     onClick={() => {
                       setFullScreenImageIndex(index);
                       setPosterOrImage("poster");
@@ -305,10 +332,13 @@ export default function MovieDetails() {
                       document.body.classList.add("overflow-hidden");
                     }}
                   >
-                    <img
-                      src={"https://image.tmdb.org/t/p/w300" + poster.file_path}
+                    <ImageWithSkeleton
+                      src={tmdbImageUrl(poster.file_path, "w342")}
                       alt={movie.title}
-                      loading="lazy"
+                      aspectClass="aspect-[2/3]"
+                      fallbackText={movie.title || "Poster"}
+                      placeholderWidth={342}
+                      placeholderHeight={513}
                     />
                   </div>
                 </div>
@@ -327,16 +357,11 @@ export default function MovieDetails() {
                 >
                   <div className="flex flex-col items-start mx-2 md:mx-3">
                     <div className="w-32 overflow-hidden rounded-lg">
-                      <img
-                        src={
-                          member.profile_path
-                            ? "https://image.tmdb.org/t/p/w300" +
-                              member.profile_path
-                            : "https://via.placeholder.com/300x450?text=" +
-                              encodeURIComponent(member.name || "Cast")
-                        }
+                      <ImageWithSkeleton
+                        src={tmdbImageUrl(member.profile_path, "w300")}
                         alt={member.name}
-                        loading="lazy"
+                        aspectClass="aspect-[2/3]"
+                        fallbackText={member.name || "Cast"}
                       />
                     </div>
                     <div className="flex flex-col w-32 line-clamp-4">

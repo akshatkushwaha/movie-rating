@@ -8,8 +8,9 @@ import {
 } from "../api/Person";
 
 import MovieCard from "../components/Card";
-import Spinner from "../components/Spinner";
+import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import ErrorState from "../components/ErrorState";
+import { tmdbImageUrl } from "../utils/image";
 
 const GENDER_LABELS = {
   1: "Female",
@@ -78,7 +79,22 @@ export default function Person() {
   }, [id, retryCount]);
 
   if (loading) {
-    return <Spinner />;
+    return (
+      <div className="w-full min-h-screen bg-base-300">
+        <div className="container flex flex-row flex-wrap justify-around py-8 px-8 mx-auto rounded-2xl bg-neutral gap-6">
+          <div className="w-60 md:w-1/4">
+            <div className="skeleton-shimmer w-full aspect-[2/3] rounded-lg" />
+          </div>
+          <div className="w-full md:w-2/3 space-y-4">
+            <div className="skeleton-shimmer h-10 md:h-14 w-2/3 rounded" />
+            <div className="skeleton-shimmer h-5 w-1/3 rounded" />
+            <div className="skeleton-shimmer h-4 w-full rounded mt-6" />
+            <div className="skeleton-shimmer h-4 w-11/12 rounded" />
+            <div className="skeleton-shimmer h-4 w-4/5 rounded" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (error) {
@@ -105,15 +121,15 @@ export default function Person() {
   return (
     <div className="w-full bg-base-300">
       <div className="container flex flex-row flex-wrap justify-around py-8 px-8 mx-auto rounded-2xl bg-neutral">
-        <div className="flex flex-col md:w-1/4 rounded-lg overflow-hidden">
-          <img
-            src={
-              person.profile_path
-                ? `https://image.tmdb.org/t/p/w500${person.profile_path}`
-                : "https://via.placeholder.com/500x750?text=" +
-                  encodeURIComponent(person.name || "Person")
-            }
+        <div className="flex flex-col w-full max-w-xs md:max-w-none md:w-1/4 rounded-lg overflow-hidden">
+          <ImageWithSkeleton
+            src={tmdbImageUrl(person.profile_path, "w500")}
             alt={person.name}
+            aspectClass="aspect-[2/3]"
+            loading="eager"
+            fallbackText={person.name || "Person"}
+            placeholderWidth={500}
+            placeholderHeight={750}
           />
         </div>
         <div className="flex flex-col py-4 md:py-0 md:w-2/3 text-neutral-content">

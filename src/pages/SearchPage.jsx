@@ -3,9 +3,11 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 
 import { getMovieUsingQuery } from "../api/movies";
 import Grid from "../components/Grid";
-import Spinner from "../components/Spinner";
+import { GridSkeleton } from "../components/CardSkeleton";
+import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import ErrorState from "../components/ErrorState";
 import Pagination from "../components/Pagination";
+import { tmdbImageUrl } from "../utils/image";
 
 export default function SearchPage() {
   const navigate = useNavigate();
@@ -85,7 +87,20 @@ export default function SearchPage() {
   }
 
   if (loading) {
-    return <Spinner />;
+    return (
+      <div className="flex flex-col items-center bg-base-300 text-base-content min-h-screen">
+        <div className="container flex flex-col items-center px-2 md:px-4 w-full">
+          <h1 className="text-3xl md:text-4xl font-bold text-center p-4">
+            Results for &ldquo;{query}&rdquo;
+          </h1>
+          <div className="flex flex-row justify-between w-full px-4 md:px-20 pb-6">
+            <div className="skeleton-shimmer h-5 w-32 rounded" />
+            <div className="skeleton-shimmer h-5 w-32 rounded" />
+          </div>
+          <GridSkeleton count={10} />
+        </div>
+      </div>
+    );
   }
 
   if (error) {
@@ -129,16 +144,11 @@ export default function SearchPage() {
                       to={`/person/${person.id}`}
                       className="rounded overflow-hidden bg-base-100 transition hover:scale-105"
                     >
-                      <img
-                        src={
-                          person.profile_path
-                            ? `https://image.tmdb.org/t/p/w300${person.profile_path}`
-                            : "https://via.placeholder.com/300x450?text=" +
-                              encodeURIComponent(person.name || "Person")
-                        }
+                      <ImageWithSkeleton
+                        src={tmdbImageUrl(person.profile_path, "w342")}
                         alt={person.name}
-                        loading="lazy"
-                        className="w-full aspect-[2/3] object-cover"
+                        aspectClass="aspect-[2/3]"
+                        fallbackText={person.name || "Person"}
                       />
                       <div className="p-2">
                         <p className="font-bold text-sm line-clamp-1">{person.name}</p>
