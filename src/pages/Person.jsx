@@ -10,7 +10,7 @@ import {
   getPersonDetails,
   getPersonCombinedCredits,
   getPersonExternalIds,
-} from "../api/Person";
+} from "../api/person";
 
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
 import MediaRow from "../components/MediaRow";
@@ -79,16 +79,16 @@ export default function Person() {
           throw detailsRes.reason;
         }
 
-        const personData = detailsRes.value.data;
+        const personData = detailsRes.value;
         setPerson(personData);
         document.title = `Person | ${personData.name}`;
 
         setCombinedCredits(
-          creditsRes.status === "fulfilled" ? creditsRes.value.data || {} : {}
+          creditsRes.status === "fulfilled" ? creditsRes.value || {} : {}
         );
         setExternalIds(
           externalIdsRes.status === "fulfilled"
-            ? externalIdsRes.value.data || {}
+            ? externalIdsRes.value || {}
             : {}
         );
         setLoading(false);
