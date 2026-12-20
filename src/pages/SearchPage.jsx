@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 
-import { getMovieUsingQuery } from "../api/movies";
+import { searchMulti } from "../api/movies";
 import Grid from "../components/Grid";
 import { GridSkeleton } from "../components/CardSkeleton";
 import ImageWithSkeleton from "../components/ImageWithSkeleton";
@@ -47,12 +47,12 @@ export default function SearchPage() {
     setLoading(true);
     setError(null);
 
-    getMovieUsingQuery(query, currentPage, controller.signal)
-      .then((res) => {
+    searchMulti(query, currentPage, controller.signal)
+      .then((data) => {
         if (ignore) return;
-        setResults(res.data.results || []);
-        setTotalPages(res.data.total_pages || 0);
-        setTotalResults(res.data.total_results || 0);
+        setResults(data?.results || []);
+        setTotalPages(data?.total_pages || 0);
+        setTotalResults(data?.total_results || 0);
         setLoading(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
       })
