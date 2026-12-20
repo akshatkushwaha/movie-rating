@@ -20,6 +20,7 @@ import GenreGrid from "./pages/GenreGrid";
 import Footer from "./components/Footer";
 import TvShowTrend from "./pages/TvShowTrend";
 import SearchPage from "./pages/SearchPage";
+import Home from "./pages/Home";
 
 export default function App() {
   const [searchParams] = useSearchParams();
@@ -90,9 +91,10 @@ export default function App() {
   } else
     return (
       <GenreDBContext.Provider value={genreDB}>
-        <Navbar />
-        <Routes>
-          <Route index element={<PageNotFound />} />
+        <div id="top">
+          <Navbar />
+          <Routes>
+            <Route index element={<Home />} />
           <Route path="movie/">
             <Route path="popular/:page" element={<MovieTrend category="popular" />} />
             <Route path="upcoming/:page" element={<MovieTrend category="upcoming" />} />
@@ -117,6 +119,7 @@ export default function App() {
           </div>
         </div>
         <Footer />
+        </div>
       </GenreDBContext.Provider>
     );
 }
