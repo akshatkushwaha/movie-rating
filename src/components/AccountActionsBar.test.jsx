@@ -10,6 +10,12 @@ import {
 } from "../api/account";
 import AccountActionsBar from "./AccountActionsBar";
 
+jest.mock("../api/auth", () => ({
+  deleteSession: jest.fn(),
+  getRequestToken: jest.fn(),
+  getSessionId: jest.fn(),
+}));
+
 jest.mock("../api/account", () => ({
   getAccountStates: jest.fn(),
   setFavorite: jest.fn(),
