@@ -28,6 +28,7 @@ import {
   DetailsSkeleton,
   GallerySection,
   ReviewsSection,
+  ScrollableRow,
   SectionHeading,
   VideosSection,
   WatchProvidersSection,
@@ -329,7 +330,11 @@ export default function TvDetails() {
         {tv.seasons?.length > 0 && (
           <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
             <SectionHeading title="Seasons" count={tv.seasons.length} />
-            <div className="_scroll flex flex-row flex-nowrap gap-3 md:gap-4 overflow-x-auto pb-2">
+            <ScrollableRow
+              label="Seasons"
+              itemCount={tv.seasons.length}
+              className="flex flex-row flex-nowrap gap-3 md:gap-4 overflow-x-auto pb-2"
+            >
               {tv.seasons.map((season) => (
                 <div
                   key={season.id}
@@ -354,7 +359,7 @@ export default function TvDetails() {
                   </div>
                 </div>
               ))}
-            </div>
+            </ScrollableRow>
           </section>
         )}
 

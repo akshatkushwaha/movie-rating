@@ -1,16 +1,99 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowTopRightOnSquareIcon,
   BanknotesIcon,
   BuildingOffice2Icon,
   ChatBubbleLeftRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
 } from "@heroicons/react/24/outline";
 import { PlayIcon, StarIcon } from "@heroicons/react/24/solid";
 
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import { tmdbImageUrl } from "../utils/image";
 import { formatCurrency, formatFullDate } from "../utils/format";
+
+export function ScrollableRow({
+  label,
+  className = "",
+  itemCount = 0,
+  children,
+}) {
+  const scrollRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanScrollLeft(el.scrollLeft > 1);
+    setCanScrollRight(maxScrollLeft - el.scrollLeft > 1);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    const el = scrollRef.current;
+    if (!el) return;
+
+    el.addEventListener("scroll", updateScrollButtons, { passive: true });
+    window.addEventListener("resize", updateScrollButtons);
+
+    let observer;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateScrollButtons);
+      observer.observe(el);
+    }
+
+    return () => {
+      el.removeEventListener("scroll", updateScrollButtons);
+      window.removeEventListener("resize", updateScrollButtons);
+      if (observer) observer.disconnect();
+    };
+  }, [updateScrollButtons, itemCount]);
+
+  const scrollByAmount = (direction) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const distance = Math.max(el.clientWidth * 0.78, 280);
+    if (typeof el.scrollBy === "function") {
+      el.scrollBy({ left: direction * distance, behavior: "smooth" });
+    } else {
+      el.scrollLeft += direction * distance;
+    }
+  };
+
+  return (
+    <div className="relative group/row">
+      {canScrollLeft && (
+        <button
+          type="button"
+          aria-label={`Scroll ${label} left`}
+          onClick={() => scrollByAmount(-1)}
+          className="hidden md:flex items-center justify-center absolute -left-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-base-100/90 backdrop-blur-md text-base-content shadow-xl border border-base-content/20 opacity-90 hover:opacity-100 transition-all hover:bg-primary hover:text-primary-content hover:border-primary hover:scale-105"
+        >
+          <ChevronLeftIcon className="w-5 h-5" />
+        </button>
+      )}
+
+      <div ref={scrollRef} className={`_scroll ${className}`}>
+        {children}
+      </div>
+
+      {canScrollRight && (
+        <button
+          type="button"
+          aria-label={`Scroll ${label} right`}
+          onClick={() => scrollByAmount(1)}
+          className="hidden md:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-20 h-10 w-10 rounded-full bg-base-100/90 backdrop-blur-md text-base-content shadow-xl border border-base-content/20 opacity-90 hover:opacity-100 transition-all hover:bg-primary hover:text-primary-content hover:border-primary hover:scale-105"
+        >
+          <ChevronRightIcon className="w-5 h-5" />
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function SectionHeading({ title, count }) {
   return (
@@ -64,7 +147,11 @@ export function VideosSection({ videos = [] }) {
   return (
     <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
       <SectionHeading title="Videos" count={videos.length} />
-      <div className="_scroll flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2">
+      <ScrollableRow
+        label="Videos"
+        itemCount={videos.length}
+        className="flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2"
+      >
         {videos.map((video) => (
           <a
             key={video.id}
@@ -94,7 +181,7 @@ export function VideosSection({ videos = [] }) {
             </p>
           </a>
         ))}
-      </div>
+      </ScrollableRow>
     </section>
   );
 }
@@ -113,7 +200,11 @@ export function GallerySection({
   return (
     <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
       <SectionHeading title={title} count={items.length} />
-      <div className="_scroll flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2">
+      <ScrollableRow
+        label={title}
+        itemCount={items.length}
+        className="flex flex-row flex-nowrap gap-4 overflow-x-auto pb-2"
+      >
         {items.map((item, index) => (
           <button
             key={item.file_path || index}
@@ -134,7 +225,7 @@ export function GallerySection({
             />
           </button>
         ))}
-      </div>
+      </ScrollableRow>
     </section>
   );
 }
@@ -145,7 +236,11 @@ export function CastSection({ cast = [] }) {
   return (
     <section className="max-w-screen-2xl mx-auto px-4 md:px-8 pt-10">
       <SectionHeading title="Cast" count={cast.length} />
-      <div className="_scroll flex flex-row flex-nowrap gap-3 md:gap-4 overflow-x-auto pb-2">
+      <ScrollableRow
+        label="Cast"
+        itemCount={cast.length}
+        className="flex flex-row flex-nowrap gap-3 md:gap-4 overflow-x-auto pb-2"
+      >
         {cast.map((member) => (
           <Link
             key={member.credit_id || `${member.id}-${member.character}`}
@@ -169,7 +264,7 @@ export function CastSection({ cast = [] }) {
             </div>
           </Link>
         ))}
-      </div>
+      </ScrollableRow>
     </section>
   );
 }

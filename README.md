@@ -2,6 +2,8 @@
 
 A movie and TV discovery web app powered by [The Movie Database (TMDB) API](https://www.themoviedb.org/), built with React, Tailwind CSS, and DaisyUI.
 
+**Live demo:** [moviexplorer.netlify.app](https://moviexplorer.netlify.app/)
+
 ## Features
 
 - **Home spotlight** — Auto-rotating trending hero, genre discovery ribbon (separate Movie/TV lists), *Today / This Week* trending toggle, *Top 10 Rated* strip, and curated rows.

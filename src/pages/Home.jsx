@@ -36,10 +36,10 @@ function HeroSkeleton() {
     <section
       aria-busy="true"
       aria-label="Loading featured title"
-      className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[600px] bg-base-200 overflow-hidden"
+      className="relative w-full h-[500px] md:h-[560px] lg:h-[600px] bg-base-200 overflow-hidden"
     >
       <div className="skeleton-shimmer absolute inset-0" />
-      <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 py-10 md:py-16 flex flex-col justify-end min-h-[420px] md:min-h-[540px] lg:min-h-[600px]">
+      <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 py-8 md:py-12 lg:py-14 flex flex-col justify-end h-full">
         <div className="max-w-2xl space-y-4">
           <div className="skeleton-shimmer h-6 w-40 rounded-full" />
           <div className="skeleton-shimmer h-10 md:h-14 w-3/4 rounded-xl" />
@@ -232,7 +232,7 @@ export default function Home() {
           onMouseLeave={() => setHeroPaused(false)}
           onFocus={() => setHeroPaused(true)}
           onBlur={() => setHeroPaused(false)}
-          className="relative w-full min-h-[420px] md:min-h-[540px] lg:min-h-[600px] overflow-hidden bg-base-200"
+          className="relative w-full h-[500px] md:h-[560px] lg:h-[600px] overflow-hidden bg-base-200"
         >
           <div className="absolute inset-0">
             <ImageWithSkeleton
@@ -249,8 +249,8 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-t from-base-300 via-base-300/20 to-transparent" />
           </div>
 
-          <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 min-h-[420px] md:min-h-[540px] lg:min-h-[600px] flex flex-col justify-end py-10 md:py-16">
-            <div className="max-w-2xl space-y-4">
+          <div className="max-w-screen-2xl mx-auto relative z-10 px-4 md:px-8 h-full flex flex-col justify-end py-8 md:py-12 lg:py-14">
+            <div className="max-w-2xl space-y-3 md:space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 backdrop-blur-md text-primary-content px-3 py-1 text-xs font-semibold shadow-lg shadow-primary/25">
                   <SparklesIcon className="w-3.5 h-3.5" />#{heroIndex + 1} Trending
@@ -271,12 +271,12 @@ export default function Home() {
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08]">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.08] line-clamp-2">
                 {heroTitle}
               </h1>
 
               {activeHero.genre_ids?.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="_scroll flex flex-nowrap gap-2 overflow-x-auto md:flex-wrap">
                   {activeHero.genre_ids.slice(0, 4).map((id) => {
                     const name = genres.byId[id];
                     if (!name) return null;
@@ -284,7 +284,7 @@ export default function Home() {
                       <Link
                         key={id}
                         to={`/${heroType}/genre/${id}/1`}
-                        className="rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/20 px-3 py-1 text-xs font-medium text-base-content/90 hover:bg-primary hover:text-primary-content hover:border-primary transition-colors"
+                        className="shrink-0 rounded-full bg-base-100/50 backdrop-blur-md border border-base-content/20 px-3 py-1 text-xs font-medium text-base-content/90 hover:bg-primary hover:text-primary-content hover:border-primary transition-colors"
                       >
                         {name}
                       </Link>
@@ -317,7 +317,7 @@ export default function Home() {
             </div>
 
             {heroItems.length > 1 && (
-              <div className="flex items-center justify-between md:justify-end gap-2.5 mt-8">
+              <div className="flex items-center justify-between md:justify-end gap-2.5 mt-6 md:mt-8">
                 <button
                   type="button"
                   aria-label="Previous featured title"
