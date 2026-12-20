@@ -449,7 +449,7 @@ export default function Home() {
         items={nowPlaying}
         mediaType="movie"
         loading={loading}
-        seeAllTo="/movie/popular/1"
+        seeAllTo="/movie/now_playing/1"
       />
 
       {/* Top 10 Rated Ranked Strip */}

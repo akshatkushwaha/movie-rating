@@ -103,6 +103,10 @@ function AppContent() {
                 element={<MovieTrend category="top_rated" />}
               />
               <Route
+                path="now_playing/:page"
+                element={<MovieTrend category="now_playing" />}
+              />
+              <Route
                 path="genre/:id/:page"
                 element={<GenreGrid mediaType="movie" />}
               />

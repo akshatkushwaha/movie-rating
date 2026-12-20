@@ -25,6 +25,7 @@ const RATING_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export default function AccountActionsBar({ mediaType, mediaId }) {
   const { account, sessionId, loggedIn, login } = useAuth();
   const popoverRef = useRef(null);
+  const feedbackTimerRef = useRef(null);
 
   const [favorite, setFavoriteState] = useState(false);
   const [watchlist, setWatchlistState] = useState(false);
@@ -34,6 +35,7 @@ export default function AccountActionsBar({ mediaType, mediaId }) {
   const [feedback, setFeedback] = useState("");
 
   useEffect(() => {
+    clearTimeout(feedbackTimerRef.current);
     setFavoriteState(false);
     setWatchlistState(false);
     setUserRating(null);
@@ -76,9 +78,14 @@ export default function AccountActionsBar({ mediaType, mediaId }) {
     return () => document.removeEventListener("mousedown", onOutside);
   }, [showRatingMenu]);
 
+  useEffect(() => {
+    return () => clearTimeout(feedbackTimerRef.current);
+  }, []);
+
   const showTempMessage = (msg) => {
+    clearTimeout(feedbackTimerRef.current);
     setFeedback(msg);
-    setTimeout(() => setFeedback(""), 2600);
+    feedbackTimerRef.current = setTimeout(() => setFeedback(""), 2600);
   };
 
   const handleToggleFavorite = async () => {

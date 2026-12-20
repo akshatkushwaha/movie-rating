@@ -2,6 +2,7 @@ import React, { useCallback, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
+  getNowPlayingMovies,
   getPopularMovies,
   getTopRatedMovies,
   getUpcomingMovies,
@@ -24,6 +25,11 @@ const CATEGORY_META = {
     title: "Top Rated Movies",
     subtitle: "The highest-rated films of all time according to TMDB voters.",
     fetch: (page) => getTopRatedMovies(page),
+  },
+  now_playing: {
+    title: "In Theaters Now",
+    subtitle: "Movies currently playing in theaters.",
+    fetch: (page) => getNowPlayingMovies(page),
   },
 };
 

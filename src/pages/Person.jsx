@@ -128,9 +128,16 @@ export default function Person() {
       : biography.slice(0, 600) + "...";
 
   const genderLabel = GENDER_LABELS[person.gender];
-  const actingCredits = (combinedCredits.cast || []).filter(
-    (content) => content.media_type === "movie" || content.media_type === "tv"
-  );
+  const seenActing = new Set();
+  const actingCredits = (combinedCredits.cast || []).filter((content) => {
+    if (content.media_type !== "movie" && content.media_type !== "tv") {
+      return false;
+    }
+    const key = `${content.media_type}-${content.id}`;
+    if (seenActing.has(key)) return false;
+    seenActing.add(key);
+    return true;
+  });
 
   const crewMap = new Map();
   (combinedCredits.crew || []).forEach((item) => {

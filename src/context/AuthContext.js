@@ -20,6 +20,14 @@ const AuthContext = createContext({
   logout: async () => {},
 });
 
+function stripAuthParams() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("request_token");
+  url.searchParams.delete("approved");
+  url.searchParams.delete("denied");
+  window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 export function AuthProvider({ children }) {
   const [sessionId, setSessionId] = useState(() =>
     localStorage.getItem("session_id")
@@ -35,7 +43,7 @@ export function AuthProvider({ children }) {
     const denied = params.get("denied");
 
     if (denied === "true") {
-      window.history.replaceState({}, "", window.location.pathname);
+      stripAuthParams();
       return;
     }
 
@@ -53,7 +61,7 @@ export function AuthProvider({ children }) {
         if (data?.success && data?.session_id) {
           localStorage.setItem("session_id", data.session_id);
           setSessionId(data.session_id);
-          window.history.replaceState({}, "", window.location.pathname);
+          stripAuthParams();
         } else {
           setAuthError("Could not complete sign in with TMDB.");
           setLoading(false);
