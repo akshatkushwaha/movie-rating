@@ -39,8 +39,7 @@ export default function Card({
       id: genreId,
       name: byId[genreId],
     }))
-    .filter((genre) => Boolean(genre.name))
-    .slice(0, 2);
+    .filter((genre) => Boolean(genre.name));
 
   return (
     <article className="group rounded-2xl overflow-hidden bg-base-100/70 border border-base-content/10 hover:border-primary/40 hover:-translate-y-1 hover:shadow-2xl hover:shadow-base-content/10 transition-all duration-300 h-full flex flex-col">
@@ -79,9 +78,9 @@ export default function Card({
           </p>
         </div>
       </Link>
-      <div className="px-3 pb-3 pt-1 mt-auto flex flex-row flex-nowrap gap-1.5 overflow-hidden items-center min-h-[2rem]">
+      <div className="_scroll px-3 pb-3 pt-1 mt-auto flex flex-row flex-nowrap gap-1.5 overflow-x-auto items-center min-h-[2rem]">
         {subtitle ? (
-          <span className="rounded-full bg-primary/20 text-primary border border-primary/25 px-2.5 py-0.5 text-[11px] font-semibold truncate">
+          <span className="shrink-0 rounded-full bg-primary/20 text-primary border border-primary/25 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap">
             {subtitle}
           </span>
         ) : (
@@ -89,7 +88,7 @@ export default function Card({
             <Link
               key={genre.id}
               to={`/${type}/genre/${genre.id}/1`}
-              className="rounded-full bg-base-200/90 border border-base-content/10 px-2.5 py-0.5 text-[11px] font-medium text-base-content/75 hover:bg-primary hover:text-primary-content hover:border-primary transition-colors truncate"
+              className="shrink-0 rounded-full bg-base-200/90 border border-base-content/10 px-2.5 py-0.5 text-[11px] font-medium text-base-content/75 hover:bg-primary hover:text-primary-content hover:border-primary transition-colors whitespace-nowrap"
             >
               {genre.name}
             </Link>

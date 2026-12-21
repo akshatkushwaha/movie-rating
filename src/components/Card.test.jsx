@@ -35,7 +35,7 @@ function renderCard(props) {
 }
 
 describe("Card", () => {
-  it("renders movie title, rounded rating, short date, and at most 2 genres", () => {
+  it("renders movie title, rounded rating, short date, and all genres in a scrollable row", () => {
     renderCard({
       id: 42,
       title: "Interstellar",
@@ -57,7 +57,9 @@ describe("Card", () => {
       "href",
       "/movie/genre/12/1"
     );
-    expect(screen.queryByRole("link", { name: "Sci-Fi" })).toBeNull();
+    const sciFiLink = screen.getByRole("link", { name: "Sci-Fi" });
+    expect(sciFiLink).toHaveAttribute("href", "/movie/genre/878/1");
+    expect(sciFiLink.parentElement).toHaveClass("overflow-x-auto");
   });
 
   it("supports TV show name fallback, hides zero ratings, and shows media type pill", () => {
