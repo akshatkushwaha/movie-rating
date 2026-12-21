@@ -71,7 +71,6 @@ export default function SearchPage() {
         setTotalPages(data?.total_pages || 0);
         setTotalResults(data?.total_results || 0);
         setLoading(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .catch((err) => {
         if (

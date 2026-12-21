@@ -11,6 +11,7 @@ import { getTvGenres } from "./api/tv";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ErrorState from "./components/ErrorState";
+import ScrollManager from "./components/ScrollManager";
 import Home from "./pages/Home";
 import MovieTrend from "./pages/MovieTrend";
 import MovieDetails from "./pages/MovieDetails";
@@ -85,6 +86,7 @@ function AppContent() {
   return (
     <GenreDBContext.Provider value={genres}>
       <div id="top" className="min-h-screen flex flex-col bg-base-300">
+        <ScrollManager />
         <Navbar />
         <div className="flex-1">
           <Routes>

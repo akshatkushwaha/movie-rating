@@ -46,7 +46,6 @@ export default function AccountPage() {
         setTotalPages(data?.total_pages || 0);
         setTotalResults(data?.total_results || 0);
         setLoading(false);
-        window.scrollTo({ top: 0, behavior: "smooth" });
       })
       .catch((err) => {
         if (ignore) return;
@@ -211,7 +210,10 @@ export default function AccountPage() {
           <Pagination
             currentPage={page}
             totalPages={totalPages}
-            onPageChange={setPage}
+            onPageChange={(nextPage) => {
+              setPage(nextPage);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           />
         )}
       </div>
